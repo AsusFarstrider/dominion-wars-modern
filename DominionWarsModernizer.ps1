@@ -1,7 +1,7 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('Status', 'Install', 'Repair', 'Uninstall')]
+    [ValidateSet('Status', 'Discover', 'CheckPatch', 'Install', 'Repair', 'Uninstall')]
     [string]$Action,
 
     [string]$SourcePath,
@@ -19,6 +19,7 @@ param(
     # Internal handshake with the .cmd entry point: process exit code alone is
     # insufficient evidence of success after console interruption.
     [string]$CompletionMarker,
+    [Threading.CancellationToken]$CancellationToken = [Threading.CancellationToken]::None,
 
     [switch]$NonInteractive,
 
@@ -28,7 +29,7 @@ param(
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 
-$script:ProductVersion = '0.7.0-alpha'
+$script:ProductVersion = '0.8.0-alpha'
 Import-Module (Join-Path $PSScriptRoot 'payload\DominionWarsInstall.psm1') -Force
 $script:Exe101Hash = '62EB159F40CE580308130DD223ABF12A1EF9A00C2BD93B76ABEFF1FC1044CB25'
 $script:Exe104Hash = '03C20A3535D0209111FF9F3B90EBA403E059DF2BE7E784D2746ABF1535C1BE6A'
@@ -139,7 +140,7 @@ function Assert-FileHash {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "$Description was not found: '$Path'."
     }
-    $actual = if ($ReportProgress) { Get-DWInstallFileHash -Path $Path -Label "Verifying $Description" } else { Get-Sha256 $Path }
+    $actual = if ($ReportProgress) { Get-DWInstallFileHash -Path $Path -Label "Verifying $Description" -CancellationToken $CancellationToken } else { Get-Sha256 $Path }
     if ($actual -ne $Expected) {
         throw "$Description has an unexpected SHA-256 hash ($actual). Expected $Expected."
     }
@@ -188,16 +189,18 @@ function Resolve-OfficialPatchPath {
     $profile = [Environment]::GetFolderPath('UserProfile')
     $candidates = @(
         (Join-Path $PSScriptRoot 'ds9dw1to4.exe'),
+        $(if ($env:DW_SETUP_SOURCE) { Join-Path $env:DW_SETUP_SOURCE 'ds9dw1to4.exe' }),
         (Join-Path (Get-Location).Path 'ds9dw1to4.exe'),
         (Join-Path $profile 'Downloads\ds9dw1to4.exe'),
         (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ds9dw1to4.exe')
     ) | Select-Object -Unique
     foreach ($candidate in $candidates) {
-        if ((Test-Path -LiteralPath $candidate -PathType Leaf) -and
+        if ($candidate -and (Test-Path -LiteralPath $candidate -PathType Leaf) -and
             (Get-Sha256 $candidate) -eq $script:PatchHash) {
             return Get-NormalizedPath $candidate
         }
     }
+    if ($Action -eq 'Discover') { return $null }
     $selected = Select-File -Title 'Select the official Dominion Wars 1.04 patch' `
         -Filter 'Dominion Wars 1.04 patch (ds9dw1to4.exe)|ds9dw1to4.exe|Programs (*.exe)|*.exe'
     if (-not $selected) { throw 'The official 1.04 patch was not selected.' }
@@ -226,7 +229,7 @@ function Invoke-CabExtraction {
         [Parameter(Mandatory = $true)][string]$OutputPath
     )
     Invoke-DWInstallHelper -Executable $Extractor -Arguments @('e', '-o', $Cabinet, [string]$Index, $OutputPath) `
-        -ExpectedOutput $OutputPath -Label "Extracting $(Split-Path -Leaf $OutputPath) (cabinet index $Index)"
+        -ExpectedOutput $OutputPath -CancellationToken $CancellationToken -Label "Extracting $(Split-Path -Leaf $OutputPath) (cabinet index $Index)"
 }
 
 function Invoke-OfficialPatch {
@@ -238,6 +241,7 @@ function Invoke-OfficialPatch {
     Assert-FileHash -Path $Patch -Expected $script:PatchHash -Description 'Official 1.04 patch'
     Write-DWInstallEvent 'The official Dominion Wars 1.04 updater will open now. Complete its prompts; the modernizer will verify the result afterward.'
     Write-DWInstallEvent 'Waiting for user interaction is normal here. To cancel this stage, close the official updater and wait for it to exit.'
+    $CancellationToken.ThrowIfCancellationRequested()
     $process = Start-Process -FilePath $Patch -ArgumentList @(('"' + $GameRoot + '"')) `
         -WorkingDirectory $GameRoot -PassThru
     try {
@@ -293,7 +297,7 @@ function New-GameTreeFromMedia {
     $extract = Join-Path $stage '.cab-extract'
     try {
         New-Item -ItemType Directory -Path $stage,$extract | Out-Null
-        Copy-DWInstallTree -Source (Join-Path $MediaRoot 'rs') -Destination (Join-Path $stage 'rs')
+        Copy-DWInstallTree -Source (Join-Path $MediaRoot 'rs') -Destination (Join-Path $stage 'rs') -CancellationToken $CancellationToken
         if (Test-Path -LiteralPath (Join-Path $MediaRoot 'readme.txt')) {
             Copy-Item -LiteralPath (Join-Path $MediaRoot 'readme.txt') -Destination $stage
         }
@@ -319,6 +323,7 @@ function New-GameTreeFromMedia {
         Remove-Item -LiteralPath $extract -Recurse -Force
 
         Write-DWInstallEvent 'Verifying reconstructed retail installation.'
+        $CancellationToken.ThrowIfCancellationRequested()
         Assert-CompleteGameTree $stage
         $retail = Get-GameVersion $stage
         if ($retail.Version -ne '1.01') {
@@ -326,6 +331,7 @@ function New-GameTreeFromMedia {
         }
         Invoke-OfficialPatch -Patch $Patch -GameRoot $stage
         Write-DWInstallEvent 'Verifying patched game files before committing the game directory.'
+        $CancellationToken.ThrowIfCancellationRequested()
         Assert-CompleteGameTree $stage
         Move-Item -LiteralPath $stage -Destination $Target
         Write-DWInstallEvent "Verified game directory committed at '$Target'. Compatibility setup follows; this is not yet the final success result."
@@ -555,6 +561,15 @@ function Show-Status {
     }
 }
 
+if ($Action -eq 'CheckPatch') {
+    Assert-FileHash -Path $PatchPath -Expected $script:PatchHash -Description 'Official 1.04 patch'
+    return
+}
+if ($Action -eq 'Discover') {
+    $detectedPatch = Resolve-OfficialPatchPath $null
+    [pscustomobject]@{ Media=Find-RetailMedia; Patch=$detectedPatch }
+    return
+}
 $operationSucceeded = $false
 $installerConsoleGuard = $null
 try {
@@ -710,6 +725,10 @@ switch ($Action) {
             }
             Remove-DesktopShortcut -GameRoot $destinationPath -State $state
             Remove-Item -LiteralPath $paths.Root -Recurse -Force
+            try {
+                . (Join-Path $PSScriptRoot 'SetupRegistration.ps1')
+                Unregister-DWSetup $destinationPath
+            } catch { Write-Warning "Windows Apps entry could not be removed: $_" }
         }
         Show-Status $destinationPath
     }

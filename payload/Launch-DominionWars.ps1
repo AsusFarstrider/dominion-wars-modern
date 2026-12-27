@@ -44,6 +44,26 @@ try {
     if (-not $GamePath) { $GamePath = Join-Path $launcherRoot 'ds9dw.exe' }
     $game = Get-Item -LiteralPath $GamePath
     if ($game.PSIsContainer) { throw 'GamePath must point to ds9dw.exe, not a directory.' }
+    # Alternate command files request a specific run and keep their legacy behavior.
+    $settingsPath = Join-Path $game.DirectoryName '.dw-launcher\settings.json'
+    $override = @('FocusMode','VisualPreset','RefreshRate','GraphicsBackend','Width','Height','ConfigureOnly','ResetCompatibilityProfile','RestoreCompatibilityProfile') |
+        Where-Object { $script:PSBoundParameters.ContainsKey($_) }
+    if (-not $override -and [IO.File]::Exists($settingsPath)) {
+        try {
+            $prefs = [IO.File]::ReadAllText($settingsPath) | ConvertFrom-Json -ErrorAction Stop
+            if ($prefs -is [array] -or ($prefs.Schema -isnot [int] -and $prefs.Schema -isnot [long]) -or
+                ($prefs.Refresh -isnot [int] -and $prefs.Refresh -isnot [long]) -or
+                $prefs.Graphics -isnot [string] -or $prefs.Visual -isnot [string] -or
+                $prefs.Focus -isnot [string]) { throw 'Invalid settings format' }
+            if ($prefs.Schema -ne 1 -or $prefs.Graphics -notin @('Auto','Native','D3D9On12') -or
+                $prefs.Visual -notin @('Baseline','Sharper','Enhanced3D','ResourceSaving') -or
+                $prefs.Focus -notin @('Auto','Baseline') -or $prefs.Refresh -notin @(0,60)) { throw 'Unsupported settings' }
+            $GraphicsBackend = $prefs.Graphics
+            $VisualPreset = $prefs.Visual
+            $FocusMode = $prefs.Focus
+            $RefreshRate = [int]$prefs.Refresh
+        } catch { Write-Warning 'Cannot read launcher preferences. Using the standard launch settings.' }
+    }
     if ($ResetCompatibilityProfile -and $RestoreCompatibilityProfile) { throw 'Choose reset or restore, not both.' }
     if ($FocusMode -in @('Enabled','Experimental')) {
         if ($VisualPreset -ne 'Baseline' -or $ConfigureOnly) { throw 'Alt+Tab support is a per-run baseline-visual option; do not combine it with visual presets or ConfigureOnly.' }

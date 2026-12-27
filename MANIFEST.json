@@ -1,6 +1,6 @@
 {
   "product": "Dominion Wars Modernizer",
-  "version": "0.7.0-alpha",
+  "version": "0.8.0-alpha",
   "files": [
     {
       "path": ".gitattributes",
@@ -18,6 +18,11 @@
       "sha256": "6CE4A9BCF00301B73977C8750B6FF201938FEEF0936721289399C725CBDD4E90"
     },
     {
+      "path": "Build-Setup.ps1",
+      "size": 1220,
+      "sha256": "02714F278CC5E93E202C0125B6BE17E77CAB9411C0BCE177673DB1796DFDC6E0"
+    },
+    {
       "path": "docs/COMPATIBILITY.md",
       "size": 16783,
       "sha256": "877873B0E1780E4A6ECCC4416AA37C3180F9406B7AB2885F0030FF220C9EE518"
@@ -26,6 +31,11 @@
       "path": "docs/GRAPHICS.md",
       "size": 6016,
       "sha256": "6D0BBC46AF2BF67D6A01A07F48B5E5312A2E649BF137A4AB3F885EE330D204EF"
+    },
+    {
+      "path": "docs/LAUNCHER.md",
+      "size": 2405,
+      "sha256": "BBABB1F7E982DBEBFB8D74B0E1D9B47B66D252ADBF2872A99D10D09C49399FCE"
     },
     {
       "path": "docs/NEW-SYSTEM-TESTING.md",
@@ -59,13 +69,13 @@
     },
     {
       "path": "DominionWarsModernizer.ps1",
-      "size": 33726,
-      "sha256": "04A42458424FBE93C667BAD6CBB2B08F7AF3008647C7843837EE2FFE43665C92"
+      "size": 34814,
+      "sha256": "40AEE044506461B384A163C2244494FBE5F70DC8FC3FAE84720F7EF779CAE8EE"
     },
     {
       "path": "Install Dominion Wars.cmd",
-      "size": 973,
-      "sha256": "47C871F961C3A687148786F5DD4B9186AC0C193DD0D92346FCB3FAA119BB5260"
+      "size": 1162,
+      "sha256": "563FEBD3E7FDDCFB505226B53CF0BE9BC6DE25F653B3E6E10A77F6BCE04F9C41"
     },
     {
       "path": "LICENSE.txt",
@@ -104,8 +114,8 @@
     },
     {
       "path": "payload/DominionWarsInstall.psm1",
-      "size": 18850,
-      "sha256": "6086AB9172E6E16CE71ECDA2D83FA51D01AFE9112017F9C0C8295FD0E616D754"
+      "size": 19216,
+      "sha256": "B7ED9A465CD7D1C7F2637E9BA8B4CB92D7FE29450520F85FD7F9B40E713D763D"
     },
     {
       "path": "payload/DominionWarsLauncher.psm1",
@@ -114,8 +124,8 @@
     },
     {
       "path": "payload/Launch-DominionWars.ps1",
-      "size": 19136,
-      "sha256": "1992F99660F11BE5D75B8C58BDFBF7AE1D17E2283BCA4A54C19D1B6D98C4F413"
+      "size": 20672,
+      "sha256": "23E2D020CDF6E9D178ADD705A510AE34DE79CEB90643DDFCDBECAC52E04343ED"
     },
     {
       "path": "payload/Play Dominion Wars - 60 Hz.cmd",
@@ -194,8 +204,8 @@
     },
     {
       "path": "README.md",
-      "size": 28427,
-      "sha256": "7A6939280989E1785FE152D5CF988761AEF5228D5A2EF5FF193DD3A83A5AA0DB"
+      "size": 28111,
+      "sha256": "AF0A2FAD910FD20A10FBA5AEF50D226213AFB4D9A403C9DCBD1EB176950CD770"
     },
     {
       "path": "RELEASE-NOTES.md",
@@ -204,18 +214,33 @@
     },
     {
       "path": "Remove Dominion Wars Modernizer.cmd",
-      "size": 578,
-      "sha256": "1ED51CF58C62A25C52B25A9A4E31DE595C92C25277D83C62B37498E178351569"
+      "size": 780,
+      "sha256": "350205738B9BA840127FA29F5D6E5CC267972809DEB9645021BE59C998FA5667"
     },
     {
       "path": "Repair Dominion Wars.cmd",
-      "size": 345,
-      "sha256": "472F67DA1B221F796B772994636832E0339BF71D231DD66B9D1BEC3260FFA575"
+      "size": 547,
+      "sha256": "3FC6372DA3F15B91BA2091E7B0F24BD11C70F9A59F99AF06B03EC9DF7D9CF4D3"
+    },
+    {
+      "path": "Setup.ps1",
+      "size": 21995,
+      "sha256": "88C3594140B795B1B5D7A84F5E66891E58BE4EBADAF61AF01EBD8AE2AAFF3A4F"
+    },
+    {
+      "path": "SetupHost.cs",
+      "size": 4174,
+      "sha256": "6221CE02DC850BC2A7868CCBC3284D3BD4EBDB2CBA6092A29F089CB440A997E9"
+    },
+    {
+      "path": "SetupRegistration.ps1",
+      "size": 1998,
+      "sha256": "73BC480D6449F6FE3807E95AEB325CDB262A60C51C191330EF42B6EB2EAFD305"
     },
     {
       "path": "TESTING.md",
-      "size": 38508,
-      "sha256": "003910AB9B715274CDBDB483613CFD9488DA5BA32D1F3A9CB45F3C51D4E56F23"
+      "size": 39002,
+      "sha256": "1A77B19C57D80CC0266E186D38B85A1B692499603ABCF6CA6477EFC53B22F8F5"
     },
     {
       "path": "tests/ExitProbe.cs",
@@ -286,6 +311,11 @@
       "path": "tests/Test-RecoveryAndProfiles.ps1",
       "size": 6471,
       "sha256": "FDA94F8898930352440E5220BD8ED311DF22B0037321D4F0FE064928D68849C7"
+    },
+    {
+      "path": "tests/Test-Setup.ps1",
+      "size": 4166,
+      "sha256": "6B0121097F5C1EF8531EBB0E611A8DF4611F1552830A2A0C180DA5F40D05EB05"
     },
     {
       "path": "tests/Test-Shortcuts.ps1",

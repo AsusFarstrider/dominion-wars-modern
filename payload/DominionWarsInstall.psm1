@@ -320,16 +320,19 @@ function Wait-DWInstallWork {
 }
 
 function Get-DWInstallFileHash {
-    param([string]$Path, [string]$Label)
+    param([string]$Path, [string]$Label, [Threading.CancellationToken]$CancellationToken = [Threading.CancellationToken]::None)
+    $CancellationToken.ThrowIfCancellationRequested()
     $work = [DominionWars.InstallWork]::HashFile($Path)
-    Wait-DWInstallWork -Work $work -Label $Label
+    Wait-DWInstallWork -Work $work -Label $Label -CancellationToken $CancellationToken
     return $work.Hash
 }
 
 function Copy-DWInstallTree {
-    param([string]$Source, [string]$Destination, [string]$Label = 'Copying game files')
+    param([string]$Source, [string]$Destination, [string]$Label = 'Copying game files',
+        [Threading.CancellationToken]$CancellationToken = [Threading.CancellationToken]::None)
+    $CancellationToken.ThrowIfCancellationRequested()
     $work = [DominionWars.InstallWork]::CopyTree($Source, $Destination)
-    Wait-DWInstallWork -Work $work -Label $Label
+    Wait-DWInstallWork -Work $work -Label $Label -CancellationToken $CancellationToken
 }
 
 function ConvertTo-DWNativeArgument {

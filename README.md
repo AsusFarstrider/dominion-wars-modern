@@ -11,9 +11,11 @@ keeps the original game and assets intact; this is not a remaster.
 
 [Install](#how-to-install) · [Troubleshooting](#troubleshooting) · [Technical information](#technical-information)
 
-**New in 0.7.0-alpha:** Alt+Tab/taskbar return and Windows screenshot support are
-enabled by default for the supported game/startup configuration. No separately
-selected experimental launcher is needed. [Download the alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
+**[Download DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)** · [0.8.0-alpha notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha)
+
+The new Windows wizard handles installation, repair and removal. Alt+Tab and
+Windows screenshot support remain on by default where supported.
+[Previous version: 0.7.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
 
 ## What you'll need
 
@@ -21,7 +23,6 @@ selected experimental launcher is needed. [Download the alpha](https://github.co
 - An original **North American retail Dominion Wars CD**, or a mounted image
   made from your own CD.
 - The official North American **1.04 patch**, `ds9dw1to4.exe`.
-- The [Modernizer 0.7.0-alpha release ZIP](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
 
 The official patch is available on the historical
 [TrekCore Dominion Wars downloads page](https://gaming.trekcore.com/dominionwars/downloads.html).
@@ -29,7 +30,7 @@ Choose **Official Patch (v1.01 to v1.04)**. The incremental, European, German an
 missions patches on that page are not the file this installer accepts.
 
 **The game and official patch are not included.** You do not need Git,
-development tools, or PowerShell knowledge; the command files handle the scripts.
+development tools, or PowerShell knowledge; Setup runs Windows PowerShell internally.
 
 ### Using your own disc image
 
@@ -44,27 +45,20 @@ CD inserted or image mounted during play wherever the original game requires it.
 
 ## How to install
 
-1. Open the [0.7.0-alpha release page](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
-   Under **Assets**, download **`dominion-wars-modernizer-0.7.0-alpha.zip`**.
-   Do not choose **Source code (zip)** or **Code → Download ZIP**.
-2. Right-click the downloaded ZIP and choose **Extract All**. Open the extracted
-   folder; do not run anything from inside the ZIP.
-3. Insert your original CD or mount your own disc image. Confirm that its CD/DVD
-   drive and files are visible in File Explorer. Close the old disc setup program
-   if it opens automatically.
-4. Put **`ds9dw1to4.exe`** in the extracted Modernizer folder, beside the installer.
-   Your Downloads folder also works. If it is elsewhere, the installer can ask
-   you to select it.
-5. Double-click **`Install Dominion Wars.cmd`**.
-6. Follow the prompts. The Modernizer checks and copies your disc files, then
-   opens the official 1.04 updater. Complete that updater's prompts too.
-7. Wait for **`Installation completed successfully`**, then press a key to close
-   the installer window. Keep the extracted Modernizer folder for repair or removal.
+1. Download **[DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)**. You don't need the source code ZIP.
+2. Insert your CD or mount your disc image. Close the original installer if it opens.
+   Put **ds9dw1to4.exe** beside the downloaded Setup file.
+3. Double-click **DominionWarsSetup.exe**. Keep the suggested game folder for a new installation and click **Next**.
+4. Check the disc drive and patch. Use **Rescan** if you just mounted the disc,
+   or **Browse** if the patch is elsewhere.
+5. Review the folder and desktop shortcut choice, then click **Install**.
+   Setup installs all compatibility components. Reading a CD can take several minutes.
+6. Complete the separate official updater when prompted. Return to Setup,
+   wait for **Setup completed**, then click **Finish**.
 
-Disc checks and copying can take several minutes. The installer shows its current
-stage, elapsed time and measurable progress during longer operations. A warning
-about no recent progress does not necessarily mean it has frozen.
-**Do not press Ctrl+C to make it advance**; that requests cancellation.
+**Already have the North American 1.04 game?** Skip the disc and patch steps.
+Select the folder containing `ds9dw.exe`. If the Modernizer is already there,
+choose **Repair** to update it. You don't need to uninstall first.
 
 The default game folder is:
 
@@ -72,13 +66,13 @@ The default game folder is:
 %LOCALAPPDATA%\Dominion Wars
 ```
 
-A **Dominion Wars** shortcut is created on your desktop. The Modernizer normally
+By default, a **Dominion Wars** shortcut is created on your desktop. The Modernizer normally
 runs as your usual Windows user; it does not normally need administrator rights.
 For security warnings, see [troubleshooting](#windows-shows-a-security-warning).
 
 ## How to play
 
-Double-click the **Dominion Wars** desktop shortcut. If it is missing, press
+Double-click the **Dominion Wars** desktop shortcut. If you chose a custom folder, open it and run **Play Dominion Wars.cmd**. For the default folder, press
 **Win+R**, paste `%LOCALAPPDATA%\Dominion Wars`, press Enter, and double-click
 **`Play Dominion Wars.cmd`**.
 
@@ -118,7 +112,7 @@ images or evidence of a higher internal rendering resolution.
 ## Optional features
 
 Start with the normal desktop shortcut. Once it works, alternatives are in the
-**installed game folder**, not the extracted download. Open it with **Win+R** →
+**installed game folder**, not your Downloads folder. Open it with **Win+R** →
 `%LOCALAPPDATA%\Dominion Wars` → Enter.
 
 | Command file | What it changes |
@@ -163,7 +157,7 @@ image is mounted and that you have the North American retail edition.
 ### The installer cannot find or validate the patch
 
 Use the full North American `ds9dw1to4.exe` from the link above. Place it beside
-`Install Dominion Wars.cmd` or select it when asked. Renaming a different patch
+`DominionWarsSetup.exe` or select it when asked. Renaming a different patch
 will not work: the installer checks its contents. If the file is rejected,
 preserve the error and check that you chose the v1.01-to-v1.04 download.
 
@@ -171,10 +165,7 @@ preserve the error and check that you chose the v1.01-to-v1.04 download.
 
 Read the current stage and elapsed time. Copying from an optical disc can be
 slow, and the official updater may be waiting for you in another window.
-Version 0.6.0-alpha includes progress reporting and a safeguard against accidental
-mouse-selection pauses. If text is selected and output stops, press **Esc** once.
-Do not disable security software or press Ctrl+C to force progress. For a
-persistent wait, retain the [installation logs](#diagnostics-and-logs).
+Check the taskbar for the updater. For a persistent wait, retain the [installation logs](#diagnostics-and-logs).
 
 ### It says the destination already exists
 
@@ -217,8 +208,8 @@ your preferred resolution in **Windows Settings → System → Display**.
 
 ### Windows shows a security warning
 
-The scripts and legacy helper are unsigned and may trigger SmartScreen or
-antivirus warnings. Check that you obtained the ZIP from this repository's
+The installer, scripts and legacy helper are unsigned and may trigger SmartScreen or
+antivirus warnings. Check that you obtained the EXE from this repository's
 release page and retain the exact warning. Do not turn off antivirus or Windows
 security protections to continue blindly; stop and report anything you cannot
 verify.
@@ -235,23 +226,24 @@ not damaged game assets or saves; if it still fails, report what changed.
 Close the game first. Keep backups of saves and any deliberate configuration
 changes, since repair restores the packaged compatibility settings.
 
-From the **extracted Modernizer download folder**:
+Run **DominionWarsSetup.exe** again, select your game folder and click **Next**.
 
-- Double-click **`Repair Dominion Wars.cmd`** to restore its compatibility files
-  and launcher, and recreate a missing desktop shortcut without replacing one
-  you have edited.
-- Double-click **`Remove Dominion Wars Modernizer.cmd`** and confirm the prompt
-  to remove its managed compatibility layer and unmodified shortcut, restoring
-  recorded original files/shortcuts where applicable.
+- **Repair** restores the packaged files and launcher. It preserves launcher
+  preferences, but replaces custom edits to managed compatibility files.
+- **Remove Modernizer** removes managed files and the unmodified shortcut,
+  restoring backed-up originals when available. Review the folder before confirming.
 
-**Removal does not uninstall the original game or delete saved games.** Modified
-files and diagnostic logs may remain. Do not delete the `.dw-modernizer` state
-folder first if you want removal to restore recorded originals.
+After an EXE installation, you can also open **Windows Settings → Apps**,
+find **Dominion Wars Modernizer** and choose **Uninstall**.
 
-These command files target the default installation. Custom locations need the
-[advanced commands](#advanced-powershell-usage).
+**Removal keeps the original game and saves.** Modified files, preferences and
+logs may remain. Keep the `.dw-modernizer` folder intact until removal is complete.
 
 ## Compatibility and known limitations
+
+The 0.8 wizard has been tested on one PC through installation, game launch and
+removal via Setup. The hardware reports below include earlier versions.
+
 
 Dominion Wars Modernizer has been tested on a limited number of Windows 10 and
 Windows 11 systems, including **AMD and Intel processors, and AMD and NVIDIA
@@ -458,7 +450,7 @@ Do not upload game assets, executables, disc images or the official patch.
 
 ### Advanced PowerShell usage
 
-Use Windows PowerShell from the **extracted Modernizer folder**. These examples
+Use Windows PowerShell from the **extracted source code folder**. These examples
 are for an existing, unmodified and structurally complete North American 1.04
 installation; the ordinary CD workflow above does not need commands.
 
@@ -497,7 +489,7 @@ launches the game or changes the display. Repair is not an undo of custom settin
 - [New-system testing guide](docs/NEW-SYSTEM-TESTING.md)
 - [Broader-hardware work and developer checks](docs/PORTABILITY.md)
 - [Release notes](RELEASE-NOTES.md)
-- [Package manifest](MANIFEST.json) (each release ZIP includes its own matching manifest)
+- [Package manifest](MANIFEST.json) · [Launcher settings and EXE build](docs/LAUNCHER.md)
 
 The accepted NA 1.04 executable SHA-256 is:
 
