@@ -3,8 +3,7 @@
 > [!IMPORTANT]
 > **Temporary rollback to [0.7.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).**
 > We withdrew the 0.8 and 0.9 installers while we investigate Microsoft Defender
-> detections. We have not established whether these are false positives.
-> Do not run or restore flagged files, disable protection, or add exclusions.
+> detections.
 >
 > **Already installed 0.8 or 0.9?** Keep your saves and installation intact.
 > Do not use 0.7 to downgrade, repair or remove those versions.
