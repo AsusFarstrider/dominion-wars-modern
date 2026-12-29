@@ -5,7 +5,12 @@ The Modernizer sets up your own copy of the game, applies compatibility fixes an
 lets you choose between the original presentation and experimental widescreen play.
 Both use the original artwork, cinematics and game data.
 
-**[Download the 0.9.0-alpha Windows installer (.msi)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha-msi/DominionWarsModernizer-0.9.0-alpha.msi)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha-msi)
+**[Download Modernizer 0.9.0-alpha (.msi)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha-msi/DominionWarsModernizer-0.9.0-alpha.msi)** · **[Download the official North American 1.01 → 1.04 patch (.exe, TrekCore)](https://gaming.trekcore.com/dominionwars/downloads/ds9dw1to4.exe)**
+
+**Installing from CD or a mounted disc image?** Download both files. Leave `ds9dw1to4.exe` in Downloads and run the MSI. Setup opens the patch for you.
+Already have the original game installed at 1.04? You only need the MSI.
+
+[Release notes and MSI checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha-msi)
 
 **Start with Classic.** It's the default and the most stable way to play.
 Version 0.9 includes the compatibility fixes from 0.8 and the new graphical launcher.
