@@ -8,6 +8,12 @@
 - The MSI replaces the withdrawn EXE. Install, Repair and Remove now manage the game fixes and setup tools together. Remove keeps the original game and saves.
 - The desktop shortcut opens the launcher without a console. Setup extracts 12 scenes and the title locally from your game. Allow a few minutes on first install.
 
+**December 29, 2026 — Version 0.9.0-alpha restored**
+
+We temporarily withdrew the 0.8 and 0.9 installers after Microsoft Defender flagged them. Microsoft reviewed the submitted 0.9.0-alpha EXE, determined that the submitted files did not meet its criteria for malware or potentially unwanted applications, and removed the detection.
+
+We republished 0.9.0-alpha as a Windows Installer (MSI) package. With Microsoft Defender enabled, the developer downloaded the MSI from GitHub, installed the game and launched it successfully without a Defender warning.
+
 # 0.7.0-alpha prerelease
 
 - Normal launches now automatically select the existing exact focus wrapper for

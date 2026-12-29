@@ -404,6 +404,14 @@ The accepted NA 1.04 executable SHA-256 is:
 03C20A3535D0209111FF9F3B90EBA403E059DF2BE7E784D2746ABF1535C1BE6A
 ```
 
+## Release history
+
+**December 29, 2026 — Version 0.9.0-alpha restored**
+
+We temporarily withdrew the 0.8 and 0.9 installers after Microsoft Defender flagged them. Microsoft reviewed the submitted 0.9.0-alpha EXE, determined that the submitted files did not meet its criteria for malware or potentially unwanted applications, and removed the detection.
+
+We republished 0.9.0-alpha as a Windows Installer (MSI) package. With Microsoft Defender enabled, the developer downloaded the MSI from GitHub, installed the game and launched it successfully without a Defender warning.
+
 ## Legal information and credits
 
 This is an independent fan compatibility project, not affiliated with or endorsed
