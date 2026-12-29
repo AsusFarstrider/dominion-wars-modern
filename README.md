@@ -1,133 +1,136 @@
 # Dominion Wars Modernizer
 
-Bring your original *Star Trek: Deep Space Nine – Dominion Wars* back to a
-modern Windows PC. The Modernizer installs the game from your own disc, helps you
-apply the official patch, and adds a launcher for its compatibility fixes. It
-keeps the original game and assets intact; this is not a remaster.
-
-> [!WARNING]
-> **Early alpha:** tested on a limited number of systems, not a guarantee that
-> every computer will work. Back up your saves and expect some unresolved issues.
-
-[Install](#how-to-install) · [Troubleshooting](#troubleshooting) · [Technical information](#technical-information)
+Install and play *Star Trek: Deep Space Nine – Dominion Wars* on a modern Windows PC.
+The Modernizer sets up your own copy of the game, applies compatibility fixes and
+lets you choose between the original presentation and experimental widescreen play.
+Both use the original artwork, cinematics and game data.
 
 **[Download DominionWarsSetup.exe (0.9.0-alpha)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha/DominionWarsSetup.exe)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha)
 
-**Classic is the most stable way to play.** It's selected by default and keeps
-the compatibility fixes from [0.8.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha).
-You don't need to install 0.8 first.
-
-## Choose a mode in Launcher V2
-
-Open the **Dominion Wars** desktop shortcut, choose a mode and click **Play**.
-Use **Settings** to change graphics options or restore defaults.
+**Start with Classic.** It's the default and the most stable way to play.
+Version 0.9 includes the compatibility fixes from 0.8 and the new graphical launcher.
+You don't need an earlier release, Git, or the source code ZIP.
 
 > [!WARNING]
-> **Enhanced is currently broken and greyed out.** The 2× preset left ghost
-> cursors on screen and the game closed unexpectedly on Alt+Tab. If Enhanced
-> was saved, the launcher opens on Classic instead, even with Skip launcher on.
-> Avoid the older Enhanced 3D command file too.
+> **Early alpha, single-player only.** Testing covers very few PCs. Results may
+> vary with your GPU, driver, Windows build and monitor layout. Only the North
+> American retail edition is supported. Back up your saves before upgrading or
+> trying Native. **Enhanced is broken and disabled.**
 
-- **Classic** is the default and fallback. It retains the 0.8 compatibility fixes.
-- **Native (experimental)** was playable in Federation Mission 1 at 2560×1440.
-  Save/load, Alt+Tab, taskbar restore and screenshots worked on the test PC.
-  Some menus, pop-ups or confirmation dialogs may appear small or off-center.
-  Black bars beside 4:3 menus are intentional. Not every screen has been tested.
-  If a menu is unusable, exit and switch back to Classic.
-
-Native requires a 1920×1080 or 2560×1440 primary display and Direct3D 12.
-Allow 550 MB extra for a separate game copy in `.dw-native`. The launcher
-generates the Native executable there from your verified 1.04 installation.
-It leaves the original executable untouched. **Saves are not synchronized**:
-back up both folders. Hold Shift when opening the shortcut to undo Skip launcher.
-
-The display and compatibility guidance below describes Classic unless noted otherwise.
-See the [launcher guide](docs/Launcher-0.9.md) for Native details.
-
-## What you'll need
-
-- A **64-bit Windows 10 or Windows 11** computer.
-- An original **North American retail Dominion Wars CD**, or a mounted image
-  made from your own CD.
-- The official North American **1.04 patch**, `ds9dw1to4.exe`.
-
-The official patch is available on the historical
-[TrekCore Dominion Wars downloads page](https://gaming.trekcore.com/dominionwars/downloads.html).
-Choose **Official Patch (v1.01 to v1.04)**. The incremental, European, German and
-missions patches on that page are not the file this installer accepts.
-
-**The game and official patch are not included.** You do not need Git,
-development tools, or PowerShell knowledge; Setup runs Windows PowerShell internally.
-
-### Using your own disc image
-
-A mounted **ISO** can replace a physical CD drive, provided Windows shows it as a
-CD/DVD drive containing the original disc files. BIN/CUE images can also be used
-with a suitable mounting tool; a BIN may need its matching CUE file. Any drive
-letter is fine.
-
-The Modernizer does not create or mount images, or read an unmounted image file.
-After mounting, check that the new CD/DVD drive opens in File Explorer. Keep the
-CD inserted or image mounted during play wherever the original game requires it.
+[Install or upgrade](#how-to-install) · [Launcher settings](#launcher-settings) · [Save locations](#saved-games) · [Troubleshooting](#troubleshooting) · [Report a problem](#diagnostics-and-logs)
 
 ## How to install
 
-**Upgrading from 0.8?** Close the game, back up your saves, run the new installer,
-select your existing game folder and choose **Repair**. You don't need to uninstall first.
+Use a **64-bit Windows 10 or 11 PC**. Download **DominionWarsSetup.exe** above
+and follow the instructions for your installation below. Setup runs Windows
+PowerShell for you. The default game folder is `%LOCALAPPDATA%\Dominion Wars`.
+To open it after setup, press **Win+R**, paste the path and press **Enter**.
 
-1. Download **[DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha/DominionWarsSetup.exe)**. You don't need the source code ZIP.
-2. Insert your CD or mount your disc image. Close the original installer if it opens.
-   Put **ds9dw1to4.exe** beside the downloaded Setup file.
-3. Double-click **DominionWarsSetup.exe**. Keep the suggested game folder for a new installation and click **Next**.
-4. Check the disc drive and patch. Use **Rescan** if you just mounted the disc,
-   or **Browse** if the patch is elsewhere.
-5. Review the folder and desktop shortcut choice, then click **Install**.
-   Setup installs all compatibility components. Reading a CD can take several minutes.
-6. Complete the separate official updater when prompted. Return to Setup,
-   wait for **Setup completed**, then click **Finish**.
+### Upgrading from 0.8
 
-**Already have the North American 1.04 game?** Skip the disc and patch steps.
-Select the folder containing `ds9dw.exe`. If the Modernizer is already there,
-choose **Repair** to update it. You don't need to uninstall first.
+Close the game and launcher, [back up your saves](#saved-games), then run the
+**new** installer. Select your existing game folder, click **Next** and choose
+**Repair**. Keep using your desktop shortcut. You don't need to uninstall first.
 
-The default game folder is:
+### Already have the original game installed?
 
-```text
-%LOCALAPPDATA%\Dominion Wars
-```
+If you have a complete, unmodified North American **1.04** installation, select
+the folder containing the original `ds9dw.exe`. Setup verifies the game before
+adding the Modernizer. You can skip the disc and patch steps for installation.
+If you're on 1.01, apply the official update first or install from disc into a new folder.
 
-By default, a **Dominion Wars** shortcut is created on your desktop. The Modernizer normally
-runs as your usual Windows user; it does not normally need administrator rights.
-For security warnings, see [troubleshooting](#windows-shows-a-security-warning).
+### Starting from a CD or disc image
+
+You'll need your **North American retail CD** or a mounted image of it and
+the **official North American 1.04 patch**.
+The game and patch are not included.
+
+1. On [TrekCore's downloads page](https://gaming.trekcore.com/dominionwars/downloads.html),
+   choose **Official Patch (v1.01 to v1.04)**. Put `ds9dw1to4.exe` beside
+   `DominionWarsSetup.exe`. The incremental, European, German and missions
+   patches are different files.
+2. Insert the CD or mount your image. Close the original installer if it opens.
+   Check File Explorer: the disc should appear as a **CD/DVD drive**. Any drive
+   letter works. An ISO or a BIN/CUE pair works with a suitable mounting tool;
+   Setup can't open an image file directly.
+3. Run **DominionWarsSetup.exe**. Keep the suggested location or enter a new
+   folder on a local drive. Click **Next**.
+4. Confirm the drive and patch. Click **Rescan** if you just mounted the disc
+   or **Browse** to locate the patch. Review the desktop shortcut option and
+   click **Install**.
+5. Finish the official patch wizard when it opens. It may be behind Setup.
+   Return to Setup, wait for **Setup completed**, then click **Finish**.
+
+Keep the disc inserted or mounted if the original game requires it during play.
 
 ## How to play
 
-Double-click the **Dominion Wars** desktop shortcut. If you chose a custom folder, open it and run **Play Dominion Wars.cmd**. For the default folder, press
-**Win+R**, paste `%LOCALAPPDATA%\Dominion Wars`, press Enter, and double-click
-**`Play Dominion Wars.cmd`**.
+Open the **Dominion Wars** desktop shortcut or double-click **Play Dominion Wars.cmd**
+in your game folder. Select a mode and click **Play**. Opening `ds9dw.exe`
+directly skips the launcher's display and recovery checks.
 
-In the launcher, leave **Classic** selected and click **Play** for the most stable experience.
-Your screen may briefly change resolution during Classic startup. This works around the
-original game's mouse/display problems. The launcher attempts to restore your
-desktop when the game exits; Windows may move other windows or desktop icons
-during the switch.
+| Mode | What to expect |
+| --- | --- |
+| **Classic** | Recommended for a campaign. Original rendering and compatibility fixes. The desktop may briefly switch to 1280×960 at startup. |
+| **Native** | Experimental widescreen gameplay at your current desktop resolution. Requires a 1920×1080 or 2560×1440 primary display, Direct3D 12 and about 550 MB extra. Uses separate saves. |
+| **Enhanced** | Greyed out. The 2× preset left ghost cursors and the game closed unexpectedly on Alt+Tab. An old Enhanced selection opens the launcher on Classic instead of auto-starting. |
 
-Use this shortcut or launcher rather than opening `ds9dw.exe` directly, so the
-display preparation, recovery checks and cleanup run. Only one game/launcher
-should run at a time.
+Native uses the full width for the battlefield and keeps the original HUD centered
+at the bottom. Black lower corners and side bars beside 4:3 menus are intentional.
+Some menus or dialogs may appear small or off-center. If you can't reach a control,
+exit and select Classic. Switching modes does **not** transfer your campaign.
 
-The normal launcher enables **Alt+Tab/taskbar return and Windows screenshot
-support** when the verified game and supported 1280×960 startup mode are available.
-Pause manually before switching away; automatic pause does not work. Try your
-usual **Print Screen** or **Win+Shift+S** shortcut, then check that game input
-works after dismissing the overlay. Windows controls what Print Screen opens;
-the Modernizer does not change that setting. Capture support is not universal.
+**Pause manually before switching away.** Alt+Tab does not pause the game for you.
+Return with Alt+Tab or the taskbar icon. For a screenshot, try **Print Screen** or
+**Win+Shift+S** while the game has focus.
+
+## Launcher settings
+
+Use **Settings** in the launcher. You don't need a separate shortcut for each
+graphics option. **Save** keeps your choices without starting the game; **Play**
+also remembers the selected mode.
+
+| Classic setting | When to change it |
+| --- | --- |
+| **Graphics** | Start with **Automatic**. **Windows Direct3D 9** uses the Windows default path. **Direct3D 9 on 12** requires Direct3D 12 and avoided exit crashes on the tested Radeon. |
+| **Refresh rate** | Leave **Match desktop** selected, or try **Prefer 60 Hz** if startup is unreliable. This is a display preference, not a frame-rate cap. |
+| **Alt+Tab and screenshots (Classic)** | Leave checked for normal play. The fix requires a supported 1280×960 startup mode. If you turn it off, avoid Alt+Tab. |
+
+Native manages graphics and focus itself, so the Classic controls are unavailable
+in that mode. **Enhancement** is disabled in both modes.
+
+- **Skip launcher next time** starts your saved mode directly. To bring the
+  launcher back, hold **Shift** while opening the shortcut until the window
+  appears, then clear the checkbox.
+- **Settings → Restore defaults → Save** selects Classic and turns off Skip
+  launcher. It doesn't delete saves or repair files.
+- **Diagnostics** checks the selected mode without starting the game.
+  **About** shows the version and links to the project.
+
+If the launcher opens with a plain background and text title, that's normal
+for 0.9.0-alpha. The installer doesn't bundle the cinematic launcher artwork.
+
+## Saved games
+
+**Classic and Native do not synchronize saves.** If a save seems to be missing,
+check which mode you started. With the game closed, copy the `.sav` files from
+each folder to separate backup folders so identically named saves don't overwrite
+each other.
+
+| Mode | Default save folder |
+| --- | --- |
+| Classic | `%LOCALAPPDATA%\Dominion Wars` |
+| Native | `%LOCALAPPDATA%\Dominion Wars\.dw-native` |
+
+For a custom installation, look in your game folder and its `.dw-native`
+subfolder. Native creates its own copy on first play. **Don't delete that
+folder to fix a launch problem.** Keep more than one save: an earlier AutoSave
+reload failed once, although subsequent save and reload tests passed.
 
 ## Screenshots
 
-Screenshots supplied by the project owner from the original game running with
-the Modernizer. Original artwork and HUD are retained; these are not remaster
-images or evidence of a higher internal rendering resolution.
+These captures show the original game running with the Modernizer, before
+Native widescreen was added.
 
 ![Fleet combat in Dominion Wars, with the original ship models and tactical HUD](docs/screenshots/fleet-combat.png)
 
@@ -140,95 +143,64 @@ images or evidence of a higher internal rendering resolution.
 
 </details>
 
-## Optional features
+## Repair or remove the Modernizer
 
-Start with the normal desktop shortcut. Once it works, alternatives are in the
-**installed game folder**, not your Downloads folder. Open it with **Win+R** →
-`%LOCALAPPDATA%\Dominion Wars` → Enter.
+Close the game and launcher, back up your saves and any custom settings, then
+run **DominionWarsSetup.exe**. Select the original game folder, not
+`.dw-native`, and click **Next**.
 
-| Command file | What it changes |
-|---|---|
-| `Play Dominion Wars - Experimental Alt-Tab.cmd` | Explicitly requires the same focus fix now normally selected automatically; retained for older instructions. |
-| `Play Dominion Wars - Baseline.cmd` | Opts out of the focus fix and uses the stock wrapper; useful if the new default causes trouble. Alt+Tab may fail. |
-| `Play Dominion Wars - Native Graphics.cmd` | Lets Windows choose its default graphics route. |
-| `Play Dominion Wars - D3D9On12 Graphics.cmd` | Selects the graphics option used on the tested RX 6800 XT; requires DirectX 12 support. |
-| `Play Dominion Wars - Sharper.cmd` | Experimental sharper image scaling; does not replace textures or assets. |
-| `Play Dominion Wars - Enhanced 3D.cmd` | **Avoid.** This legacy command bypasses the launcher restriction on the broken 2× preset. |
-| `Play Dominion Wars - Resource-saving.cmd` | Attempts a 60 FPS limit to reduce unnecessary work; not a speed boost. |
-| `Play Dominion Wars - 60 Hz.cmd` | Prefers a supported display refresh rate near 60 Hz, not necessarily exactly 60 Hz. |
+- **Repair** reinstalls the Modernizer files and keeps launcher preferences.
+  It replaces custom edits to managed compatibility files. It can't restore
+  missing original game data or damaged saves.
+- **Remove Modernizer** removes managed files, including unchanged Native
+  runtime files and the unmodified desktop shortcut. It restores backed-up
+  originals where available. **Your original game and saves stay on disk.**
+  Modified files, logs and preferences may remain.
 
-**Focus support does not automatically pause the game. Pause manually before
-switching away.** It requires a supported 1280×960 startup mode and cannot
-be combined with visual presets. The normal launcher retains stock focus behavior
-when it needs a smaller display fallback or a visual preset; diagnostics and the
-launch log explain that selection. The latest AMD session logged four guarded
-stale-Alt repairs and a clean exit with wrapper/profile restoration; the owner
-also supplied the screenshots above. Exact capture shortcuts, the full keyboard/
-save-load checklist, longer sessions and other-GPU testing remain separate checks.
-
-Graphics-path choices are remembered by the normal shortcut. Visual presets apply
-to one run and attempt to restore your previous settings afterward. Use only one
-experiment at a time. The alternative graphics path has caused exit crashes on
-the tested AMD system, and the Enhanced 3D preset failed a gameplay test;
-none is a universally better setting.
-
-See [graphics experiments](docs/GRAPHICS.md) and
-[advanced graphics and focus behavior](#graphics-paths-and-experimental-recovery)
-before combining or troubleshooting these options.
+You can also start removal from **Windows Settings → Apps → Dominion Wars
+Modernizer → Uninstall** after an EXE installation. Keep the game's
+`.dw-modernizer` folder intact until removal is complete.
 
 ## Troubleshooting
 
-### The installer cannot find my disc
+### Setup can't find the disc or patch
 
-Open the disc in File Explorer. It must appear as a **CD/DVD drive**, with
-`data1.hdr`, `data1.cab`, `data2.cab` and an `rs` folder. A raw image file or a
-folder copied from the CD is not enough for automatic detection. Check that your
-image is mounted and that you have the North American retail edition.
+Open the CD/DVD drive in File Explorer. Look for `data1.hdr`, `data1.cab`,
+`data2.cab` and an `rs` folder. A folder copied from a CD isn't a mounted disc.
+If the patch is rejected, check that you downloaded the **v1.01 to v1.04**
+update. Setup checks the file's contents, not just its name.
 
-### The installer cannot find or validate the patch
+### Setup looks stuck or the folder already exists
 
-Use the full North American `ds9dw1to4.exe` from the link above. Place it beside
-`DominionWarsSetup.exe` or select it when asked. Renaming a different patch
-will not work: the installer checks its contents. If the file is rejected,
-preserve the error and check that you chose the v1.01-to-v1.04 download.
+Copying from a CD can take several minutes. Check the stage, elapsed time and
+taskbar for the separate patch wizard. A minute without measurable progress
+triggers a warning, not a timeout. If Setup still can't finish, keep the
+[installation log](#diagnostics-and-logs).
 
-### The installer looks stuck
-
-Read the current stage and elapsed time. Copying from an optical disc can be
-slow, and the official updater may be waiting for you in another window.
-Check the taskbar for the updater. For a persistent wait, retain the [installation logs](#diagnostics-and-logs).
-
-### It says the destination already exists
-
-The CD installation path does not overwrite an existing game folder. If the
-Modernizer is already installed, use **Repair** instead. If this is an older or
-partial installation, back up your saves and read the
-[existing-installation instructions](#advanced-powershell-usage) or report the
-error. Do not delete an unfamiliar game folder just to bypass the check.
+For a fresh install, use a new folder. If Setup offers to create a **Dominion Wars**
+subfolder, check its path before continuing. For an existing Modernizer
+installation, choose **Repair** instead. Don't delete an existing game folder.
 
 ### The game will not start
 
-Use the Modernizer shortcut, keep your disc available, and copy the exact error
-before closing its window. Close any other game/launcher instance. If Modernizer
-files are missing or changed, use **Repair** below. If an error specifically
-says a DirectX 12 device cannot be created, use
-`Play Dominion Wars - Native Graphics.cmd`. Other startup failures need
-[diagnostics](#diagnostics-and-logs), not a guaranteed one-size-fits-all tweak.
+Close any other game session. Hold **Shift** while opening the shortcut and
+try **Classic → Settings → Restore defaults → Save**, then **Play**. If
+Classic reports a DirectX 12 device error, try **Windows Direct3D 9** under
+**Graphics**. If files are missing, run [Repair](#repair-or-remove-the-modernizer).
 
-### My screen changes resolution
-
-A temporary change at launch is expected. It is not a new native game resolution
-or an asset upgrade. Use the launcher and exit normally so it can restore the
-desktop. See [display handling](#display-selection-and-restoration) for details.
+If only Native fails, check the **primary** display's current resolution,
+not just the monitor's maximum. Native also checks the original files and
+its own copy. Missing managed Native files can be rebuilt on the next Native
+start. Changed files are preserved and can block launch. Keep your saves,
+copy the error and use Classic while investigating.
 
 ### The game will not return properly after Alt+Tab
 
-Check `.dw-launcher\launcher.log` for the selected focus mode. Stock fallback
-behavior has a known return failure, sometimes showing `DDERR_NOEXCLUSIVEMODE`.
-The current default attempts the focus fix, but cannot recover every already-stuck
-session. If the new default introduces trouble, close the game and try
-**Play Dominion Wars - Baseline.cmd** for a stock-wrapper comparison; avoid
-Alt+Tab in that mode. Keep both runs' logs and pause manually before switching away.
+In Classic, check that **Alt+Tab and screenshots (Classic)** is enabled.
+A smaller fallback display mode can leave the game using its original focus
+behavior, which can cause `DDERR_NOEXCLUSIVEMODE`. Avoid switching away
+if that happens. In Native, report whether Alt+Tab and clicking the taskbar
+icon behaved differently.
 
 ### My desktop stayed at the wrong resolution
 
@@ -247,86 +219,85 @@ verify.
 
 ### It worked before, but now fails
 
-Copy the [logs](#diagnostics-and-logs) before another attempt replaces them,
-then try **Repair** and the normal shortcut. Windows/GPU-driver updates and
-changed settings can affect compatibility. Repair restores Modernizer files,
-not damaged game assets or saves; if it still fails, report what changed.
+Windows updates, GPU drivers and monitor changes can affect compatibility.
+Save the logs before trying again. Include what changed and whether the same
+problem occurs in Classic.
 
-## Repair or remove the Modernizer
+<details>
+<summary>Older command files and recovery tools</summary>
 
-Close the game first. Keep backups of saves and any deliberate configuration
-changes, since repair restores the packaged compatibility settings.
+The alternate files in the game folder bypass Launcher V2. Use the graphical
+settings for normal play.
 
-Run **DominionWarsSetup.exe** again, select your game folder and click **Next**.
+- `Play Dominion Wars - Native Graphics.cmd` selects the Windows Direct3D 9
+  path for **Classic**. Despite its name, it does **not** start Native widescreen.
+- `Play Dominion Wars - Baseline.cmd` uses the stock wrapper without the
+  focus fix. Avoid Alt+Tab when comparing it with Classic.
+- The old Enhanced 3D, Sharper and Resource-saving commands bypass the
+  disabled preset controls. **Avoid them**, especially Enhanced 3D.
+- `Diagnose Dominion Wars.cmd` runs the Classic diagnostic path. For Native,
+  select **Native → Diagnostics** in Launcher V2.
 
-- **Repair** restores the packaged files and launcher. It preserves launcher
-  preferences, but replaces custom edits to managed compatibility files.
-- **Remove Modernizer** removes managed files and the unmodified shortcut,
-  restoring backed-up originals when available. Review the folder before confirming.
+`Reset Dominion Wars Compatibility.cmd` backs up the game-specific INI, local
+`DDrawCompat.ini` and game overlay, then applies the clean recipe and removes
+those local overrides. `Undo Dominion Wars Compatibility Reset.cmd` restores
+originals but refuses to overwrite newer file edits. Only one reset can be pending;
+global DDrawCompat settings and Windows flags are untouched. Neither command
+launches the game or changes the display. Repair is not an undo of custom settings.
 
-After an EXE installation, you can also open **Windows Settings → Apps**,
-find **Dominion Wars Modernizer** and choose **Uninstall**.
+</details>
 
-**Removal keeps the original game and saves.** Modified files, preferences and
-logs may remain. Keep the `.dw-modernizer` folder intact until removal is complete.
+## Diagnostics and logs
+
+Before retrying, copy any logs from the failed run. **Diagnostics** replaces
+`diagnostics.json` and opens the log folder on success. Classic reports
+hardware, drivers, display modes and compatibility settings. Native reports
+the primary display, resolution, Direct3D 12 availability and engine identifier.
+
+| What happened | Where to look |
+| --- | --- |
+| Install, repair or removal | `%LOCALAPPDATA%\Dominion Wars Modernizer\InstallLogs` |
+| Either launch mode | `.dw-launcher\launcher.log` and `.dw-launcher\diagnostics.json` in the game folder |
+| Classic graphics | `DDrawCompat-ds9dw.log` in the game folder |
+| Native graphics | `.dw-native\DDrawCompat-ds9dw.log` in the game folder |
+| Native rendering | `%LOCALAPPDATA%\Dominion Wars Modernizer\Rendering` |
+| Classic desktop recovery | `%LOCALAPPDATA%\Dominion Wars Modernizer\DisplayRecovery` |
+
+[Report a problem on GitHub](https://github.com/AsusFarstrider/dominion-wars-modern/issues).
+Include the Modernizer version, mode, Windows build, GPU and driver, primary
+display resolution, monitor layout and scaling, disc edition and exact steps
+that failed. For a misplaced Native menu, name the screen and include a
+screenshot if possible. For a crash, note whether the desktop returned to normal.
+
+Nothing is uploaded automatically. Review logs for personal paths and hardware
+IDs before sharing. Don't upload game data, executables, disc images or patches.
 
 ## Compatibility and known limitations
 
-The 0.8 wizard has been tested on one PC through installation, game launch and
-removal via Setup. The hardware reports below include earlier versions.
+| Test system | What worked |
+| --- | --- |
+| Windows 11, Ryzen 7 5800X, Radeon RX 6800 XT, three monitors | Several missions on the original compatibility path. In 0.9 Native at 2560×1440: Federation Mission 1, save/load, minimization, Alt+Tab and taskbar return, screenshot capture and clean exit. |
+| Windows 10 Home build 19045, Core i5-3570K, GeForce GTX 670 | Original CD installation and a brief first mission on an earlier build. This was not a Native or Launcher V2 test. |
 
-
-Dominion Wars Modernizer has been tested on a limited number of Windows 10 and
-Windows 11 systems, including **AMD and Intel processors, and AMD and NVIDIA
-graphics cards**. Compatibility with all hardware configurations is not guaranteed.
-
-| System | What has been exercised |
-|---|---|
-| Windows 11; AMD Ryzen 7 5800X; AMD Radeon RX 6800 XT; three monitors | Several single-player missions, save/load controls, desktop recovery checks, and a short experimental Alt+Tab regression. |
-| Windows 10 Home build 19045; Intel Core i5-3570K; NVIDIA GeForce GTX 670 | Original-CD installation and brief first-mission gameplay; the updated installer click/focus guard passed a separate test. |
-
-Coverage varies by version and feature. The Windows 10 installation needed Esc
-to release console selection before the guard was added; the guard was then
-validated separately, not through another full installation. Extended gameplay,
-experimental settings, save reliability and the full campaign have **not** all
-been validated on both machines. See [TESTING.md](TESTING.md) for dated evidence.
-
-Other important limits:
-
-- Only the known **North American retail media and official 1.04 patch** are
-  accepted. Other regional editions are not currently supported.
-- **Single-player is the target. Multiplayer, including LAN/direct-IP, is
-  untested and unsupported.**
-- A baseline AutoSave reload crash was observed. Later repeated-load and
-  save/overwrite controls passed, but the original fault remains unresolved.
-  Keep backups; successful individual tests are not a save-reliability guarantee.
-- Stock fallback Alt+Tab remains unreliable. Default-enabled focus support and
-  screenshot handling are not universally validated; automatic pause does not work.
-- Intel integrated graphics, hybrid-GPU laptops, other GPU/driver combinations,
-  Windows on ARM, unusual monitor layouts/scaling, HDR and remote/virtual
-  displays need testing. Intel **CPU** testing is not Intel **GPU** testing.
-- Visual presets, fallback display modes and different-resolution Alt+Tab returns
-  have more limited evidence than the default AMD gameplay configuration.
-- Desktop recovery cannot guarantee success after a forced closure, power loss,
-  reboot, monitor replacement or later display changes. It does not restore the
-  entire monitor layout, window positions or desktop icons.
+These are individual results, not a full campaign or hardware certification.
+Native at 1920×1080 still needs wider testing. Intel integrated graphics,
+hybrid laptops, HDR and unusual display layouts also need reports.
+**Multiplayer is unsupported**, including LAN and direct IP. The multiplayer
+menu has caused a crash.
 
 ## Technical information
 
-You do not need this section to install or play. It preserves the compatibility
-recipe and advanced controls for testers and developers.
+Setup reconstructs the retail installation from the disc cabinets because
+the original InstallShield installer is unreliable on 64-bit Windows. It runs
+the owner's official updater and verifies the resulting 1.04 executable.
 
-The original InstallShield setup is unreliable on modern 64-bit Windows. The
-Modernizer instead reconstructs the game from verified original disc cabinets,
-runs the owner-supplied official patch, and checks the resulting executable
-before adding its compatibility files.
+### Classic rendering and display recovery
 
-### Original renderer and texture fix
-
-The original QUANTUM renderer is retained. Tracing shows the engine requesting
-**800×600×16 internally**; the launcher's 1280×960 startup environment is not an
-increase in the game's native resolution. Higher internal rendering presets are
-wrapper experiments, not new assets or an engine rewrite.
+The original QUANTUM renderer requests **800×600 at 16-bit color**. The
+launcher's preferred **1280×960** desktop mode is a startup workaround for
+mouse and display problems, not the internal rendering resolution. Classic
+tests available modes and can fall back to smaller ones. Windows may move
+windows or icons during the switch.
 
 The game takes a broken non-power-of-two texture path on modern hardware,
 leaving dimensions uninitialized. This produced invalid allocation requests and
@@ -351,135 +322,37 @@ graphics path avoids reproduced AMD legacy-driver exit faults on the RX 6800 XT.
 See [compatibility findings](docs/COMPATIBILITY.md) for crash evidence, the
 historical wrapper discovery, input limitations and activation-order analysis.
 
-### Graphics paths and experimental recovery
+**Automatic** keeps the current graphics profile unless it requires Direct3D 12
+and the default adapter can't create a device. In that case it switches to the
+Windows default Direct3D 9 path. It doesn't guess by GPU brand or retry crashes.
 
-The normal launcher's `Auto` selection is capability-based, not GPU-brand-based.
-It preserves the saved profile unless that profile forces D3D9On12 and the
-default adapter cannot create a DirectX 12 device; then it saves
-`ForceD3D9On12 = off` while retaining the texture fixes. There is no automatic
-retry after a crash. Hybrid-GPU selection remains a separate uncertainty.
+On supported launches Classic temporarily applies the verified
+[focus wrapper and profile](third_party/DDrawCompat-focus/README.md).
+The launcher restores the prior files on exit and checks for interrupted
+sessions on the next Classic launch. Keep `.dw-launcher` backups if a recovery
+conflict is reported.
 
-`Native` means Windows' **system-default D3D9 path**, not `forceoff`; on some
-systems Windows may still translate it. `D3D9On12` explicitly selects `on`.
-Graphics selections persist. Repair restores the packaged `on` setting, after
-which the normal capability check can choose `off` again if needed.
-`-GraphicsBackend Profile` skips that automatic adjustment.
+Classic starts a separate recovery helper before changing the display. If the
+launcher closes unexpectedly, the helper waits for the game to exit before
+attempting a restore. It checks the monitor, resolution and position to avoid
+overwriting later changes. It doesn't run after a reboot or restore window
+positions.
 
-Visual presets temporarily pin filtering, scaling, MSAA and frame-limit controls,
-then restore the exact previous INI when safe. Normal launches preserve customized
-visual values; `Play Dominion Wars - Baseline.cmd` also explicitly selects stock
-focus behavior. The default focus profile adds its activation setting temporarily.
-See [preset settings, limitations and recovery](docs/GRAPHICS.md).
+### Native rendering
 
-`-FocusMode Auto` now defaults to the separately hash-pinned DDrawCompat revision
-3b plus its activation profile for one run when the supported game, baseline
-visual preset and driver-tested 1280×960 startup mode are available. It verifies the NA 1.04 executable
-and wrapper identities, backs up originals, and restores them after exit.
-A later ordinary launch attempts interrupted focus/preset recovery before starting.
-Changed/deleted files or damaged focus backups can block recovery; keep the
-evidence and use repair rather than deleting records to bypass checks.
-See [focus source, gates and build provenance](third_party/DDrawCompat-focus/README.md).
+Native verifies 29 original files and builds a separate runtime in
+`.dw-native` using the player's own 1.04 executable. It never replaces the
+original executable. A dedicated DDrawCompat build uses Direct3D 9 on 12 and
+the current 32-bit primary display at 1920×1080 or 2560×1440. Native doesn't
+request a desktop mode switch. It minimizes after sustained focus loss and
+excludes recognized Windows screenshot tools.
 
-`-FocusMode Baseline` opts out. `Enabled` explicitly requires the focus mode;
-the old `Experimental` name remains an alias. Auto can retain smaller display
-fallbacks without applying unvalidated focus hooks. A damaged or unexpected
-wrapper still fails verification rather than being silently accepted.
+The launcher uses **Native** for widescreen mode. In older command-line
+options, `-GraphicsBackend Native` means Windows Direct3D 9 instead.
+See the [Launcher V2 guide](docs/Launcher-0.9.md) for runtime and test details.
 
-Focus return also checks for stale Alt/Windows modifier flags in the exact
-original game's input state. Only after focus has returned and the physical keys
-are released does it queue key-up messages to that game's window. It does not
-write game memory, synthesize global input or modify Windows keyboard settings.
-This adapts the remaster launcher's guarded keyboard recovery, not its patched
-executable, no-desktop-switch implementation or rendering experiments.
-
-### Display selection and restoration
-
-The launcher captures the primary display's complete `DEVMODE`, enumerates real
-driver modes and tests candidates with `CDS_TEST` before switching. It prefers
-1280×960, then 1024×768, 800×600 and 640×480. If necessary it considers other
-available modes at least 800×600, with width below the reported 1600-pixel input
-failure threshold. Color depth and orientation must match; refresh rates are
-ranked near the original rate or the explicit preference. These are capability
-tests, not proof of correct gameplay in every mode.
-
-The temporary change does not update registry display defaults. DDrawCompat may
-restore the physical desktop resolution during game startup, so the initialization
-mode need not persist throughout play. The launcher waits for the game and
-attempts cleanup on normal exit or failure.
-
-An independent helper is armed before switching. Both normal and orphan recovery
-check monitor identity, primary-display selection and the expected temporary mode/
-position. They leave an already-restored desktop alone and avoid overwriting
-later user changes. The helper waits until both launcher and game have exited;
-it is not restarted after reboot. Controlled recovery tests do not establish
-universal recovery or game stability.
-
-### Diagnostics and logs
-
-Press **Win+R**, paste a folder path below and press Enter. Nothing is uploaded
-automatically; review local paths and hardware IDs before sharing.
-
-**Installation, repair and removal:**
-
-```text
-%LOCALAPPDATA%\Dominion Wars Modernizer\InstallLogs
-```
-
-Each run has a timestamped log and references its extractor `.stdout.log` and
-`.stderr.log` files. Logs survive staging cleanup and removal; they are not
-automatically rotated. Include the relevant run and helper logs in an installer
-report. Long operations report about every five seconds; sixty seconds without
-measured byte changes produces a warning, not an automatic timeout.
-
-The extractor runs without the interactive console, with stdin closed and both
-output streams drained concurrently. The installer temporarily disables classic
-console QuickEdit where supported, preserves Ctrl+C handling, and restores the
-original mode unless something else changed it. Other terminal hosts and explicit
-keyboard Mark mode may behave differently. Cancellation waits for owned I/O/
-helper termination before staging cleanup; an outstanding optical read can delay
-it. Close the interactive official updater to cancel that stage. Forced console
-closure bypasses normal cleanup. A late compatibility-setup failure can leave a
-verified game directory; only the final completion result indicates success.
-
-**Game and launcher:**
-
-```text
-%LOCALAPPDATA%\Dominion Wars\.dw-launcher\launcher.log
-%LOCALAPPDATA%\Dominion Wars\.dw-launcher\diagnostics.json
-%LOCALAPPDATA%\Dominion Wars\DDrawCompat-ds9dw.log
-```
-
-Run **`Diagnose Dominion Wars.cmd`** in the installed folder for a report without
-launching the game, changing displays or editing the compatibility profile.
-The JSON is replaced on each run; copy evidence first. The launcher log keeps
-one `launcher.log.previous` when it exceeds about 1 MiB at the next launch.
-
-Diagnostics include Windows/GPU/driver and monitor information, executable/wrapper
-hashes, requested and tested modes, graphics choices, profile contents, additional
-DDrawCompat configuration paths and legacy Windows compatibility flags. Inventory
-failures are recorded rather than blocking launch. Existing overlay configuration
-can override the selected profile; check the graphics log's final configuration.
-Legacy Windows flags are inventoried, not automatically removed.
-
-Display recovery state is stored under:
-
-```text
-%LOCALAPPDATA%\Dominion Wars Modernizer\DisplayRecovery\session-<Windows session ID>.json
-```
-
-Errors from that helper go into the adjacent `.json.log`. Original compatibility
-files/state live in the game's `.dw-modernizer` directory. Other retained backups
-and pending records are under `.dw-launcher`: `focus-backups` / `focus-session.json`,
-`visual-presets` / `visual-preset.json`, and `profile-backups` / `profile-reset.json`.
-Keep these if recovery reports a conflict.
-
-For a bug report, include Windows edition/build, CPU, GPU and driver, monitor
-layout/resolutions/scaling/primary display, disc edition, Modernizer version,
-launcher used, exact failure stage/error and whether the desktop restored.
-Include the executable hash if available; diagnostics normally records it.
-Do not upload game assets, executables, disc images or the official patch.
-
-### Advanced PowerShell usage
+<details>
+<summary>Advanced PowerShell usage</summary>
 
 Use Windows PowerShell from the **extracted source code folder**. These examples
 are for an existing, unmodified and structurally complete North American 1.04
@@ -506,12 +379,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Launch-DominionWars.ps
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Launch-DominionWars.ps1 -Width 1024 -Height 768 -NoResolutionFallback
 ```
 
-`Reset Dominion Wars Compatibility.cmd` backs up the game-specific INI, local
-`DDrawCompat.ini` and game overlay, then applies the clean recipe and removes
-those local overrides. `Undo Dominion Wars Compatibility Reset.cmd` restores
-originals but refuses to overwrite newer file edits. Only one reset can be pending;
-global DDrawCompat settings and Windows flags are untouched. Neither command
-launches the game or changes the display. Repair is not an undo of custom settings.
+</details>
 
 ### Development and testing
 
@@ -520,7 +388,7 @@ launches the game or changes the display. Repair is not an undo of custom settin
 - [New-system testing guide](docs/NEW-SYSTEM-TESTING.md)
 - [Broader-hardware work and developer checks](docs/PORTABILITY.md)
 - [Release notes](RELEASE-NOTES.md)
-- [Package manifest](MANIFEST.json) · [Launcher settings and EXE build](docs/LAUNCHER.md)
+- [Package manifest](MANIFEST.json) · [0.8 launcher contract and EXE build](docs/LAUNCHER.md)
 
 The accepted NA 1.04 executable SHA-256 is:
 
@@ -541,7 +409,7 @@ You must supply legitimate original media and the required patch.
 - **Native (0.9):** a separate DDrawCompat 0.7.1 derivative with
   adaptive rendering and original UI positioning, under the same BSD Zero
   Clause license. [Native build details](docs/Launcher-0.9.md).
-- **Optional DDrawCompat focus build:** game-specific revision 3b, separately
+- **Classic DDrawCompat focus build:** game-specific revision 3b, separately
   hash-pinned, with its BSD Zero Clause license, source patch and
   [build/provenance record](third_party/DDrawCompat-focus/README.md).
 - **i6comp v0.20:** created by fOSSiL and updated by Morlac; the bundled helper is
