@@ -1,9 +1,10 @@
-# 0.9.0-alpha development source
+# 0.9.0-alpha prerelease
 
 - Launcher V2 adds mode selection, preferences, diagnostics and Shift to bypass automatic play.
-- Classic remains the default. Experimental Native supports 1080p and 1440p with a separate game copy and saves. Menu positioning is still being tested.
+- Classic is the default and most stable way to play. It includes the 0.8 compatibility fixes.
+- Experimental Native supports 1920×1080 and 2560×1440 with Direct3D 12. Allow 550 MB for a separate game copy. Saves are not synchronized. Some menus and dialogs may be off-center or small.
 - Enhanced is disabled after ghost cursors and an Alt+Tab failure. Previously saved Enhanced settings reopen the launcher on Classic.
-- This source update does not replace the published 0.8 installer.
+- Download DominionWarsSetup.exe. To upgrade from 0.8, back up saves, close the game, select your existing game folder in the new installer and choose Repair. No earlier Modernizer version is required for a fresh install.
 
 # 0.7.0-alpha prerelease
 

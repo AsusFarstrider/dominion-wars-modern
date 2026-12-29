@@ -11,17 +11,16 @@ keeps the original game and assets intact; this is not a remaster.
 
 [Install](#how-to-install) · [Troubleshooting](#troubleshooting) · [Technical information](#technical-information)
 
-**[Download DominionWarsSetup.exe (0.8.0-alpha)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha)
+**[Download DominionWarsSetup.exe (0.9.0-alpha)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha/DominionWarsSetup.exe)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha)
 
-The new Windows wizard handles installation, repair and removal. Alt+Tab and
-Windows screenshot support remain on by default where supported.
-[Previous version: 0.7.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
+**Classic is the most stable way to play.** It's selected by default and keeps
+the compatibility fixes from [0.8.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha).
+You don't need to install 0.8 first.
 
-## Launcher V2 — 0.9.0-alpha development source
+## Choose a mode in Launcher V2
 
-The installer linked above is **0.8.0-alpha**. It does not include Launcher V2.
-The [0.9 development build](docs/Launcher-0.9.md) adds a graphical mode selector
-to the usual desktop shortcut. Choose a mode and click **Play**.
+Open the **Dominion Wars** desktop shortcut, choose a mode and click **Play**.
+Use **Settings** to change graphics options or restore defaults.
 
 > [!WARNING]
 > **Enhanced is currently broken and greyed out.** The 2× preset left ghost
@@ -42,8 +41,8 @@ generates the Native executable there from your verified 1.04 installation.
 It leaves the original executable untouched. **Saves are not synchronized**:
 back up both folders. Hold Shift when opening the shortcut to undo Skip launcher.
 
-The installation and compatibility guidance below describes the 0.8 download
-and the Classic path unless noted otherwise.
+The display and compatibility guidance below describes Classic unless noted otherwise.
+See the [launcher guide](docs/Launcher-0.9.md) for Native details.
 
 ## What you'll need
 
@@ -73,7 +72,10 @@ CD inserted or image mounted during play wherever the original game requires it.
 
 ## How to install
 
-1. Download **[DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)**. You don't need the source code ZIP.
+**Upgrading from 0.8?** Close the game, back up your saves, run the new installer,
+select your existing game folder and choose **Repair**. You don't need to uninstall first.
+
+1. Download **[DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha/DominionWarsSetup.exe)**. You don't need the source code ZIP.
 2. Insert your CD or mount your disc image. Close the original installer if it opens.
    Put **ds9dw1to4.exe** beside the downloaded Setup file.
 3. Double-click **DominionWarsSetup.exe**. Keep the suggested game folder for a new installation and click **Next**.
@@ -104,7 +106,8 @@ Double-click the **Dominion Wars** desktop shortcut. If you chose a custom folde
 **Win+R**, paste `%LOCALAPPDATA%\Dominion Wars`, press Enter, and double-click
 **`Play Dominion Wars.cmd`**.
 
-Your screen may briefly change resolution during startup. This works around the
+In the launcher, leave **Classic** selected and click **Play** for the most stable experience.
+Your screen may briefly change resolution during Classic startup. This works around the
 original game's mouse/display problems. The launcher attempts to restore your
 desktop when the game exits; Windows may move other windows or desktop icons
 during the switch.
@@ -535,7 +538,7 @@ You must supply legitimate original media and the required patch.
 - **DDrawCompat 0.7.1:** Narzoul's compatibility wrapper. The bundled license is
   [included here](payload/DDrawCompat-LICENSE.txt);
   [upstream source](https://github.com/narzoul/DDrawCompat).
-- **Native (0.9 source):** a separate DDrawCompat 0.7.1 derivative with
+- **Native (0.9):** a separate DDrawCompat 0.7.1 derivative with
   adaptive rendering and original UI positioning, under the same BSD Zero
   Clause license. [Native build details](docs/Launcher-0.9.md).
 - **Optional DDrawCompat focus build:** game-specific revision 3b, separately

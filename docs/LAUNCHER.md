@@ -1,6 +1,6 @@
 # Launcher contract (0.8 alpha)
 
-For Launcher V2, see the [0.9 development notes](Launcher-0.9.md). The contract below describes 0.8.
+For Launcher V2, see the [0.9 launcher guide](Launcher-0.9.md). The contract below describes 0.8.
 
 Setup installs every compatibility component. The desktop shortcut calls
 `Play Dominion Wars.cmd`, which starts `Launch-DominionWars.ps1`. Keep that

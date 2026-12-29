@@ -1,8 +1,8 @@
-# 0.9.0-alpha | Development build
+# 0.9.0-alpha | Launcher V2
 
-Use only a disposable installation. Run Setup and select the game folder; choose Repair to upgrade a 0.8 test copy. Open the existing Play Dominion Wars shortcut or Play Dominion Wars.cmd. No changes are needed to your released installation.
+Back up your saves. Run the new Setup and select the game folder; choose Repair to upgrade from 0.8. Open the Dominion Wars shortcut or Play Dominion Wars.cmd.
 
-- **Classic** is the default. Automatic graphics and focus support retain the 0.8 compatibility path.
+- **Classic** is the default and the most stable way to play. Automatic graphics and focus support retain the 0.8 compatibility path.
 - **Enhanced is broken and disabled.** Ghost cursors and an unexpected exit on Alt+Tab occurred with Enhanced 3D at 2x. The launcher blocks all Enhanced presets. Existing Enhanced selections fall back to Classic with Skip launcher off. Legacy command files are separate and should not be used to test Enhanced during normal play.
 - **Native (experimental)** targets 1920x1080 and 2560x1440 primary desktops, 32-bit color and Direct3D 12. No desktop mode switch is requested. The intended layout is a full-width battlefield above the centered original HUD, with black lower corners.
 
