@@ -1,8 +1,4 @@
 @echo off
-if exist "%~dp0Setup.ps1" if /i not "%~1"=="/console" (
-    start "" powershell.exe -NoLogo -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0Setup.ps1" -Mode Remove
-    exit /b
-)
 title Remove Dominion Wars Modernizer
 echo This removes the compatibility layer and desktop shortcut.
 echo The game installation, saves, and user-modified files will remain.

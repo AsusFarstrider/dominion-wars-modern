@@ -1,8 +1,4 @@
 @echo off
-if exist "%~dp0Setup.ps1" if /i not "%~1"=="/console" (
-    start "" powershell.exe -NoLogo -NoProfile -STA -WindowStyle Hidden -ExecutionPolicy Bypass -File "%~dp0Setup.ps1"
-    exit /b
-)
 title Dominion Wars Modernizer
 set "DW_RESULT=%TEMP%\dw-install-%RANDOM%-%RANDOM%-%RANDOM%.success"
 if exist "%DW_RESULT%" (

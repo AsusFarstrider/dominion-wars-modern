@@ -1,14 +1,5 @@
 # Development validation
 
-## 0.8.0-alpha graphical setup
-
-One player confirmed installation, game launch and removal through the EXE wizard.
-Automated tests covered Windows Apps registration and cleanup, maintenance EXE
-initialization, repair, preference fallback, and preservation of a test save.
-Cabinet extraction tests used original inputs with a simulated patch step.
-Still needed: interactive removal through Windows Settings, a second computer,
-and more physical-disc, mounted-image and display scaling reports.
-
 ## Candidate 0.7.0-alpha default focus/capture (2026-10-28)
 
 Version 0.7.0-alpha; existing 0.6 release assets are unchanged.

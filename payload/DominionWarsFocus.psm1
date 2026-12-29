@@ -44,12 +44,6 @@ public static class DominionWarsFocusInputNative
     [DllImport("kernel32.dll", SetLastError=true)] public static extern bool ReadProcessMemory(IntPtr handle, IntPtr address, byte[] bytes, UIntPtr size, out UIntPtr read);
     [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr handle);
     [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
-    [DllImport("user32.dll")] public static extern bool IsIconic(IntPtr window);
-    [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr window, int command);
-    public static string ForegroundName(uint id) {
-        try { using(var p=System.Diagnostics.Process.GetProcessById((int)id)) return p.ProcessName; }
-        catch { return ""; }
-    }
     [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
     [DllImport("user32.dll")] public static extern short GetAsyncKeyState(int key);
     [DllImport("user32.dll", SetLastError=true)] public static extern bool PostMessage(IntPtr window, uint message, IntPtr key, IntPtr flags);
@@ -59,9 +53,7 @@ public static class DominionWarsFocusInputNative
 
 function Start-DominionWarsFocusInputSession {
     param([Parameter(Mandatory=$true)][Diagnostics.Process]$Process,
-        [Parameter(Mandatory=$true)][string]$GamePath,
-        [switch]$AdaptiveEngine)
-    $expectedImage=if($AdaptiveEngine){'E81AACB185E755C6478C06516BF0D442B7B95EDC1F3A3603BFC7ECDA1C777023'}else{$script:GameHash}
+        [Parameter(Mandatory=$true)][string]$GamePath)
     Initialize-DominionWarsFocusInput
     $Process.Refresh()
     $fullPath = [IO.Path]::GetFullPath($GamePath)
@@ -69,53 +61,12 @@ function Start-DominionWarsFocusInputSession {
         -not [string]::Equals($Process.MainModule.FileName,$fullPath,[StringComparison]::OrdinalIgnoreCase) -or
         [IO.Path]::GetFileName($fullPath) -ine 'ds9dw.exe' -or
         $Process.MainModule.BaseAddress.ToInt64() -ne 0x400000 -or
-        (Get-FocusFileHash $fullPath) -ne $expectedImage) { throw 'Focus input recovery refused an unrecognized game process.' }
+        (Get-FocusFileHash $fullPath) -ne $script:GameHash) { throw 'Focus input recovery refused an unrecognized game process.' }
     # Query/read rights only. No memory writes, global keyboard hooks or SendInput.
     $handle = [DominionWarsFocusInputNative]::OpenProcess(0x1010,$false,$Process.Id)
     if ($handle -eq [IntPtr]::Zero) { throw 'Read-only game input access unavailable; keyboard recovery disabled.' }
-    [pscustomobject]@{ Process=$Process; GamePath=$fullPath; Handle=$handle; ExpectedImage=$expectedImage;
-        NativeWindow=if($AdaptiveEngine){@{Window=[IntPtr]::Zero; Loss=$null; Requested=$false; Confirmed=$false}};
+    [pscustomobject]@{ Process=$Process; GamePath=$fullPath; Handle=$handle;
         SeenForeground=$false; LostFocus=$false; StableSamples=0; Disabled=$false }
-}
-
-# Native already restores on activation. Request only SW_SHOWMINNOACTIVE,
-# never a mode change, focus transfer, or forced foreground activation.
-function Update-NativeWindow($Session,$Foreground,$ForegroundPid) {
-    $state=$Session.NativeWindow
-    if($ForegroundPid -eq $Session.Process.Id){
-        if($state.Confirmed){ 'Native window: focus returned after minimization.' }
-        $state.Window=$Foreground
-        $state.Loss=$null
-        $state.Requested=$state.Confirmed=$false
-        return
-    }
-    if(!$Session.SeenForeground -or !$state.Window.ToInt64()){return}
-    if(!$state.Loss){$state.Loss=[Diagnostics.Stopwatch]::StartNew()}
-    if($state.Loss.ElapsedMilliseconds -gt 12000){return}
-    if($state.Requested){
-        if(!$state.Confirmed -and [DominionWarsFocusInputNative]::IsIconic($state.Window)){
-            $state.Confirmed=$true
-            'Native window: minimized without desktop switching.'
-        }
-        return
-    }
-    if($state.Loss.ElapsedMilliseconds -lt 300 -or !$ForegroundPid -or
-        ([DominionWarsFocusInputNative]::GetAsyncKeyState(0x12) -band 0x8000) -or
-        ([DominionWarsFocusInputNative]::GetAsyncKeyState(0x5b) -band 0x8000) -or
-        ([DominionWarsFocusInputNative]::GetAsyncKeyState(0x5c) -band 0x8000)){return}
-    $name=[DominionWarsFocusInputNative]::ForegroundName($ForegroundPid)
-    if(!$name -or $name -in 'ScreenClippingHost','SnippingTool','ScreenSketch'){return}
-    $Session.Process.Refresh()
-    $window=$Session.Process.MainWindowHandle
-    [uint32]$owner=0
-    $null=[DominionWarsFocusInputNative]::GetWindowThreadProcessId($window,[ref]$owner)
-    if($owner -ne $Session.Process.Id -or $state.Window -ne $window -or
-        $Session.Process.HasExited -or [DominionWarsFocusInputNative]::IsIconic($window) -or
-        [DominionWarsFocusInputNative]::GetForegroundWindow() -ne $Foreground){return}
-    $state.Requested=$true
-    if(![DominionWarsFocusInputNative]::ShowWindowAsync($window,7)){
-        'Native window: Windows declined minimization.'
-    }
 }
 
 function Update-DominionWarsFocusInputSession {
@@ -125,13 +76,6 @@ function Update-DominionWarsFocusInputSession {
         [uint32]$foregroundPid=0
         $foreground=[DominionWarsFocusInputNative]::GetForegroundWindow()
         $null=[DominionWarsFocusInputNative]::GetWindowThreadProcessId($foreground,[ref]$foregroundPid)
-        if($Session.PSObject.Properties['NativeWindow'] -and $Session.NativeWindow){
-            try { Update-NativeWindow $Session $foreground $foregroundPid }
-            catch {
-                $Session.NativeWindow=$null
-                "Native minimization disabled for this run: $($_.Exception.Message)"
-            }
-        }
         if ($foregroundPid -ne $Session.Process.Id) {
             if ($Session.SeenForeground) { $Session.LostFocus=$true }
             $Session.StableSamples=0
@@ -159,7 +103,7 @@ function Update-DominionWarsFocusInputSession {
             [uint32]$windowPid=0
             $null=[DominionWarsFocusInputNative]::GetWindowThreadProcessId($window,[ref]$windowPid)
             if ($window -eq [IntPtr]::Zero -or $windowPid -ne $Session.Process.Id -or
-                (Get-FocusFileHash $Session.GamePath) -ne $Session.ExpectedImage) { throw 'Focus input window or executable identity changed.' }
+                (Get-FocusFileHash $Session.GamePath) -ne $script:GameHash) { throw 'Focus input window or executable identity changed.' }
             foreach ($key in $keys) {
                 # Recheck focus and physical keys immediately before each local message.
                 [uint32]$checkPid=0
