@@ -9,6 +9,6 @@ $env:PSModulePath = ''
 function global:Get-FileHash { throw 'Get-FileHash is unavailable in this regression fixture.' }
 function global:Get-CimInstance { throw 'CIM inventory is unavailable in this regression fixture.' }
 $root = Split-Path -Parent $PSScriptRoot
-& (Join-Path $root 'payload\Launch-DominionWars.ps1') -GamePath $GamePath -DiagnoseOnly
+& (Join-Path $root 'src\payload\Launch-DominionWars.ps1') -GamePath $GamePath -DiagnoseOnly
 if ($LASTEXITCODE -ne 0) { throw 'Diagnostics failed without module-discovered hash command.' }
 Write-Host 'PASS: read-only launcher diagnostics without Get-FileHash or CIM modules.'

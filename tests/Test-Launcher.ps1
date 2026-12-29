@@ -3,7 +3,7 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
 $root = Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 $scratch = Join-Path $root ('.test-launcher-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 $script:checks = 0
@@ -35,7 +35,7 @@ $hz = @(Get-DominionWarsModeCandidates -Original $original -Modes $modes -Refres
 Assert ($hz[0].dmDisplayFrequency -eq 60) 'Explicit 60 Hz preference ranks supported refresh rates correctly'
 
 $profilePath = Join-Path $scratch 'profile.ini'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $profilePath
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $profilePath
 $before = (Get-FileHash -LiteralPath $profilePath).Hash
 Assert ((Get-DominionWarsFileHash -Path $profilePath) -eq $before) '.NET SHA-256 matches the standard command'
 $null = Set-DominionWarsGraphicsBackend -ProfilePath $profilePath -Backend Profile
@@ -70,8 +70,9 @@ try {
 Assert ($failed -and ($events -join ',') -eq 'apply,restore') 'Display failure prevents process launch and attempts restoration'
 
 # Parser checks cover all shipped PowerShell files on Windows PowerShell 5.1.
-$scripts = @(Get-Item -LiteralPath (Join-Path $root 'DominionWarsModernizer.ps1')) +
-    @(Get-ChildItem -LiteralPath (Join-Path $root 'payload'), (Join-Path $root 'tests') -Recurse -File)
+$scripts = foreach ($dir in 'installer','src','build','tests') {
+    Get-ChildItem -LiteralPath (Join-Path $root $dir) -Recurse -File
+}
 $scripts = @($scripts | Where-Object { $_.Extension -in '.ps1', '.psm1' })
 foreach ($file in $scripts) {
     $tokens = $null; $errors = $null

@@ -33,7 +33,7 @@ own validated capabilities and a fallback to the original game.
 
 ## Build and check Setup
 
-Run `powershell.exe -NoProfile -File .\Build-Setup.ps1` on Windows with the
+Run `powershell.exe -NoProfile -File .\build\Build-Setup.ps1` on Windows with the
 .NET Framework 4.x compiler. It builds the manifest-checked source ZIP and
 embeds it in a Windows executable. Only the EXE is needed to run Setup.
 `DominionWarsSetup.exe /verify` verifies extraction and initializes the wizard

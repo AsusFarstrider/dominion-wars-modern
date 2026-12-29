@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
 if (-not $ExerciseRealDisplay) { throw 'This opt-in test changes the primary desktop temporarily. Supply -ExerciseRealDisplay only when ready.' }
 $root = Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 Initialize-DominionWarsDisplay
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
 if (@(Get-Process -Name ds9dw -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session }).Count) {
@@ -41,7 +41,7 @@ if ($Worker) {
             Where-Object { -not (SameMode $_ $original) -and [DominionWarsDisplayMode]::Test($device, $_) -eq 0 } |
             Select-Object -First 1
         if (-not $temporary) { throw 'No distinct driver-tested temporary mode is available.' }
-        $recovery = Start-DominionWarsRecovery -HelperPath (Join-Path $root 'payload\Restore-DominionWarsDesktop.ps1') `
+        $recovery = Start-DominionWarsRecovery -HelperPath (Join-Path $root 'src\payload\Restore-DominionWarsDesktop.ps1') `
             -Device $device -Original $original -Temporary $temporary -GameRoot $EvidenceRoot `
             -StatePath (Join-Path $EvidenceRoot 'recovery.json')
         $recovery.State.Phase = 'Armed'
@@ -116,7 +116,7 @@ try {
         $state.Phase = 'Armed'; $state.Ready = $false
         Write-DominionWarsRecoveryState -Path (Join-Path $scratch 'recovery.json') -State $state
         [DominionWarsDisplayMode]::Apply($device, (ConvertFrom-DominionWarsModeSnapshot $state.TemporaryMode))
-        $helperArguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'payload\Restore-DominionWarsDesktop.ps1') + '" -StatePath "' + (Join-Path $scratch 'recovery.json') + '"'
+        $helperArguments = '-NoProfile -ExecutionPolicy Bypass -File "' + (Join-Path $root 'src\payload\Restore-DominionWarsDesktop.ps1') + '" -StatePath "' + (Join-Path $scratch 'recovery.json') + '"'
         $helperProcess = Start-Process -FilePath (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe') `
             -ArgumentList $helperArguments -WindowStyle Hidden -PassThru
         if (-not $helperProcess.WaitForExit(15000)) { throw 'Helper did not finish the synthetic orphan recovery.' }

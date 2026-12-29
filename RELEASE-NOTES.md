@@ -81,7 +81,7 @@ The initial physical-CD candidate completed after Esc released a selection-relat
 pause near the shortcut stage. The new guard has seventeen additional automated
 checks; its target-computer mouse-click/focus test passed, with continuous
 heartbeats for 20.2 seconds and exact original-console-mode restoration. Mounted-image and
-keyboard Ctrl+C candidate tests remain pending. See [TESTING.md](TESTING.md). No universal compatibility claim or
+keyboard Ctrl+C candidate tests remain pending. See [TESTING.md](docs/TESTING.md). No universal compatibility claim or
 claim that the original stall's precise cause has been established is made.
 
 The published 0.5.0-alpha package received a brief first-mission pass on Windows
@@ -95,7 +95,7 @@ intervention. This is not a clean installer pass or longer-session validation.
 At the original 0.5.0-alpha publication, testing covered one Windows 11 / AMD
 RX 6800 XT / three-monitor configuration; Intel/NVIDIA testing had not yet been
 performed. Later Windows 10 / Intel / NVIDIA results are recorded above and in
-[TESTING.md](TESTING.md). This is not a universal Windows compatibility fix.
+[TESTING.md](docs/TESTING.md). This is not a universal Windows compatibility fix.
 
 ## Changes
 
@@ -123,7 +123,7 @@ between different physical resolutions remain untested. The launcher's 1280x960
 mode is for initialization; stock DDrawCompat can restore the physical desktop
 during startup. Individual screenshot shortcuts were not separately itemized in
 the packaged pass. Longer focus-mode sessions, other GPUs and fresh CD installs
-on other systems are the next tests. See [TESTING.md](TESTING.md).
+on other systems are the next tests. See [TESTING.md](docs/TESTING.md).
 
 ## Using the candidate
 

@@ -8,7 +8,7 @@ Set-StrictMode -Version 3.0
 $root = Split-Path -Parent $PSScriptRoot
 $scratch = Join-Path $root ('.test-installer-media-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
-. (Join-Path $root 'DominionWarsModernizer.ps1') Status -Destination (Join-Path $scratch 'unused') | Out-Null
+. (Join-Path $root 'installer\DominionWarsModernizer.ps1') Status -Destination (Join-Path $scratch 'unused') | Out-Null
 $log = Start-DWInstallLog -Action Test -Root $scratch
 $checks = 0
 function Assert([bool]$Condition, [string]$Message) {

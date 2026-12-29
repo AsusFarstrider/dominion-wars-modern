@@ -8,7 +8,7 @@ Windows 11 / AMD Radeon configuration. A Windows 10 / Intel Core i5-3570K /
 NVIDIA GTX 670 system has also received original-media installation and brief
 first-mission testing, plus a separate installer click/focus-guard test. Those
 results do not establish equivalent long-session or experimental-feature coverage;
-see [TESTING.md](../TESTING.md). General Windows 10/11 compatibility is not proven.
+see [TESTING.md](TESTING.md). General Windows 10/11 compatibility is not proven.
 
 ## Validated result
 

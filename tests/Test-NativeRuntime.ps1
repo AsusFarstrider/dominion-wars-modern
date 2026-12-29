@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string]$VerifiedGame)
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $game=Join-Path $root ('.test-native-'+[guid]::NewGuid().ToString('N'))
-$installer=Join-Path $root 'DominionWarsModernizer.ps1'
+$installer=Join-Path $root 'installer\DominionWarsModernizer.ps1'
 $private=Join-Path $game '.dw-native'
 function Prepare {
     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $game 'Launch-Native.ps1') -PrepareOnly

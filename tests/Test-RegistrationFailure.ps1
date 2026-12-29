@@ -10,7 +10,7 @@ foreach ($file in 'binkw32.dll','rs\Bolts\ds9blt.blt','rs\Bolts\ds9dat.blt','rs\
     New-Item -ItemType File -Path (Join-Path $game $file) -Force | Out-Null
 }
 $missing = Join-Path $fixture 'missing.exe'
-$engine = Join-Path $root 'DominionWarsModernizer.ps1'
+$engine = Join-Path $root 'installer\DominionWarsModernizer.ps1'
 $logs = Join-Path $fixture 'Logs'
 $marker = Join-Path $fixture 'success.marker'
 $cache = Join-Path $game '.dw-modernizer\DominionWarsSetup.exe'
@@ -33,7 +33,7 @@ Write-Host 'PASS CLI repair without registration'
 
 # Simulate a blocked verification read using inert text only.
 & {
-    . (Join-Path $root 'SetupRegistration.ps1')
+    . (Join-Path $root 'installer\SetupRegistration.ps1')
     $source = Join-Path $fixture 'inert.txt'
     [IO.File]::WriteAllText($source,'test input only')
     function Get-FileHash {
@@ -48,7 +48,7 @@ Write-Host 'PASS CLI repair without registration'
     Write-Host 'PASS blocked verification did not replace prior cache or reach registration'
 }
 & {
-    . (Join-Path $root 'SetupRegistration.ps1')
+    . (Join-Path $root 'installer\SetupRegistration.ps1')
     function Set-DWSetupEntry { throw 'Simulated registration failure' }
     try { Register-DWSetup $game (Join-Path $fixture 'inert.txt'); throw 'Expected registration failure' }
     catch { if ($_.Exception.Message -ne 'Simulated registration failure') { throw } }

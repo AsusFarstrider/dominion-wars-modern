@@ -1,0 +1,421 @@
+{
+  "product": "Dominion Wars Modernizer",
+  "version": "0.9.0-alpha",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 86,
+      "sha256": "D77A7A57CFDB3DE912FEBEDD81F82D78FEDA3FA8D4627EB4F53F1D66F9090A65"
+    },
+    {
+      "path": ".gitignore",
+      "size": 315,
+      "sha256": "F3501C95CAE2B3BF5DEE8901B37281482E0EAF10821B163E4A828D489F9678FA"
+    },
+    {
+      "path": "LICENSE.txt",
+      "size": 1094,
+      "sha256": "40CB1CD81E82AAA24C47749ADA03D19894C53CD7EB6C649B3CD2FDE89B238522"
+    },
+    {
+      "path": "README.md",
+      "size": 23709,
+      "sha256": "BBE0A4BF3FFB39D05865A1EE2AEF4A5BD72812E34A915EDC726C7F075221E654"
+    },
+    {
+      "path": "RELEASE-NOTES.md",
+      "size": 10037,
+      "sha256": "978B44812C25EB29B3E34D8187638C21BF8946191D94A4548FE96C9C8C730148"
+    },
+    {
+      "path": "build/Build-Msi.ps1",
+      "size": 9889,
+      "sha256": "3A6A878688A7F16D3577898A1EB8F163F5E14EDC1D5F5DBE4EADDD5B7181B6B2"
+    },
+    {
+      "path": "build/Build-Release.ps1",
+      "size": 3406,
+      "sha256": "6B2C996C8D22BBE0184904BDD869EAADDD38EADA02446E51DBD9C96E62EF0758"
+    },
+    {
+      "path": "build/Build-Setup.ps1",
+      "size": 1253,
+      "sha256": "3D563BD9483E0AC25728245ED0697C4C5F2271198C7B975EBB870FEBBBD72A0C"
+    },
+    {
+      "path": "build/MsiWizard.ps1",
+      "size": 5774,
+      "sha256": "2DE67BCE485D477B967FDF0899B9DD04771CF6D0CE5716839E0B96FA51B3443D"
+    },
+    {
+      "path": "docs/COMPATIBILITY.md",
+      "size": 16780,
+      "sha256": "45B99DA5FBBB41B380A411A92F40AC4822BB02B4FD978D6AF9C171EC73511AED"
+    },
+    {
+      "path": "docs/GRAPHICS.md",
+      "size": 6016,
+      "sha256": "6D0BBC46AF2BF67D6A01A07F48B5E5312A2E649BF137A4AB3F885EE330D204EF"
+    },
+    {
+      "path": "docs/LAUNCHER.md",
+      "size": 2510,
+      "sha256": "74DD0A343CB37E6DAF7B3012D1793F6BC7D17FD28B54BB3C3E85B0C048AF0AD7"
+    },
+    {
+      "path": "docs/Launcher-0.9.md",
+      "size": 4335,
+      "sha256": "4DECF943C562FF500353C689C6156956872866DCFD175E455D8299D2B60C0C66"
+    },
+    {
+      "path": "docs/NEW-SYSTEM-TESTING.md",
+      "size": 7365,
+      "sha256": "21B2FAA9A2310C28AFC5B640CBDFDDAF03F370855F90B4793AEFCAD0AF533306"
+    },
+    {
+      "path": "docs/PORTABILITY.md",
+      "size": 14538,
+      "sha256": "8B66C159FF09A6DAB7EDEE48C0AD7B54A5F6C92D94E82AC26C2D4038644F4981"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "size": 38972,
+      "sha256": "92EC30B908C9C82CE7E3811D073B5A2F980C93E5094DB043BECE3EA00ACFBC1F"
+    },
+    {
+      "path": "docs/screenshots/README.md",
+      "size": 823,
+      "sha256": "38DA417D32D2A29EE81E51490DF1FEAA04A12020698845AB36A1E024A69B4F77"
+    },
+    {
+      "path": "docs/screenshots/fleet-combat.png",
+      "size": 905462,
+      "sha256": "1C3E40B0753ED82522360CC4672BE8720F2032A526E9C0ABFEF052780DC75E13"
+    },
+    {
+      "path": "docs/screenshots/main-menu.png",
+      "size": 788109,
+      "sha256": "9C5BD979F88B8225AEC647F2EE645C1A41F4EA790C5C44838DAD2016BFA90586"
+    },
+    {
+      "path": "docs/screenshots/steamrunner-gameplay.png",
+      "size": 757919,
+      "sha256": "A5CD467508366B05BC124FCB54122CE7E5CD9962C850298C695893D9B5AC877F"
+    },
+    {
+      "path": "installer/Artwork.cs",
+      "size": 4784,
+      "sha256": "69DF09ADE1AB065D0D49EC4CF8CBA7BD46EDCA78E341CCF608789F82258828B0"
+    },
+    {
+      "path": "installer/DominionWarsModernizer.ps1",
+      "size": 45758,
+      "sha256": "7605C42D968AF114AAEEB0EFE0B9844A37199C9D76A2865FA23D6C28FD5623B8"
+    },
+    {
+      "path": "installer/Install Dominion Wars.cmd",
+      "size": 1162,
+      "sha256": "563FEBD3E7FDDCFB505226B53CF0BE9BC6DE25F653B3E6E10A77F6BCE04F9C41"
+    },
+    {
+      "path": "installer/Remove Dominion Wars Modernizer.cmd",
+      "size": 780,
+      "sha256": "350205738B9BA840127FA29F5D6E5CC267972809DEB9645021BE59C998FA5667"
+    },
+    {
+      "path": "installer/Repair Dominion Wars.cmd",
+      "size": 547,
+      "sha256": "3FC6372DA3F15B91BA2091E7B0F24BD11C70F9A59F99AF06B03EC9DF7D9CF4D3"
+    },
+    {
+      "path": "installer/Setup.ps1",
+      "size": 26011,
+      "sha256": "4DC0AA2C7EE5B3C5392CB630320006902C1FFCE324929BDDDDDFD78F07C248BD"
+    },
+    {
+      "path": "installer/SetupHost.cs",
+      "size": 4844,
+      "sha256": "90ED9C904280ED9D1A063656A3788CA62702557A4A9419923AE83CA5C22C906A"
+    },
+    {
+      "path": "installer/SetupRegistration.ps1",
+      "size": 4307,
+      "sha256": "D4432FD0EE767475A7F391F5EC68A19A3D23A428C8E04EF6C9CDC2DE0941BAC7"
+    },
+    {
+      "path": "src/WindowHost.cs",
+      "size": 1495,
+      "sha256": "844681D385B4BF64BB19EF03DDA7CAEF92C1CF41123279ED4378671882FFD2C7"
+    },
+    {
+      "path": "src/payload/DDrawCompat-Focus.dll",
+      "size": 3468800,
+      "sha256": "3AA11B1C81A21C6EF5FB85D2DC31DEEC7EB8217F637094E9ED7B9F6D6BC90490"
+    },
+    {
+      "path": "src/payload/DDrawCompat-LICENSE.txt",
+      "size": 607,
+      "sha256": "3662A9ADFE6FEDDB077F96DFAD3CB30408540A2A3EAE5A656B7FF4375E622BE0"
+    },
+    {
+      "path": "src/payload/DDrawCompat-ds9dw.ini",
+      "size": 258,
+      "sha256": "98F9028973A4553C27A60213F45AED2A67D37646EDFD638A2B426A99B38949E8"
+    },
+    {
+      "path": "src/payload/Diagnose Dominion Wars.cmd",
+      "size": 170,
+      "sha256": "64B55B3169A545B47838BA5D1504C11F3B8749A95E28BD6459617AA4D901A705"
+    },
+    {
+      "path": "src/payload/DominionWarsFocus.psm1",
+      "size": 20818,
+      "sha256": "9B6F0C196ED5452B918D5FBC2DFD8D0A542D0F817C06E1A5FC2F52E4CD496E6A"
+    },
+    {
+      "path": "src/payload/DominionWarsInstall.psm1",
+      "size": 19216,
+      "sha256": "B7ED9A465CD7D1C7F2637E9BA8B4CB92D7FE29450520F85FD7F9B40E713D763D"
+    },
+    {
+      "path": "src/payload/DominionWarsLauncher.psm1",
+      "size": 26865,
+      "sha256": "DE2388B980B7FBF829C12857022384E3501AF1D2405893C6937A53D220472A9D"
+    },
+    {
+      "path": "src/payload/Launch-DominionWars.ps1",
+      "size": 20672,
+      "sha256": "23E2D020CDF6E9D178ADD705A510AE34DE79CEB90643DDFCDBECAC52E04343ED"
+    },
+    {
+      "path": "src/payload/Launch-Native.ps1",
+      "size": 4627,
+      "sha256": "65DCF5B9282CD9DABC848CE903BA0FD6412CF047F3B935B521A2E061EF6A5AD0"
+    },
+    {
+      "path": "src/payload/Launcher.ps1",
+      "size": 20901,
+      "sha256": "F3D3EBA8798E7D60A802143BEC2F627D2C7D24E79BA9F728A3B1B0DE3F6BEC6A"
+    },
+    {
+      "path": "src/payload/LauncherSettings.ps1",
+      "size": 2842,
+      "sha256": "BF1CC591F9322007829CBDDE1398D56B9B38A5247A674B4C898AC2BDB5851174"
+    },
+    {
+      "path": "src/payload/NativeOriginals.json",
+      "size": 2789,
+      "sha256": "F44C278EA8BF7FD1B0ED8E4601D127EC0A235A0898E10D61EF6F9135921E45C4"
+    },
+    {
+      "path": "src/payload/NativeProvider.zip",
+      "size": 1823309,
+      "sha256": "17D1C6E86F53B9CA3CFDB190199C9D2CD37E3BAF2276478C2A7DFA97B322FA0C"
+    },
+    {
+      "path": "src/payload/NativeRuntime.ps1",
+      "size": 7273,
+      "sha256": "25BD23E4A7D8ABEB1529FF05E4A3E5AD54A020E4F963CF912BFF5E8C9103C7F8"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - 60 Hz.cmd",
+      "size": 82,
+      "sha256": "DDC8D93CBA7D2627A99B20A07BD0E4F3EEBE2ADF5DDA0374A14AE26FD9545023"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Baseline.cmd",
+      "size": 109,
+      "sha256": "C68633A65BF400B7B543F66204F2A2F6C11577DF525E8CB4919D8AFE7D500297"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - D3D9On12 Graphics.cmd",
+      "size": 92,
+      "sha256": "1F7FBA7441417626FBDDB57FC5C610EEBB8D8CA82AC80D077F30C275BF153B6A"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Enhanced 3D.cmd",
+      "size": 91,
+      "sha256": "457D251145F6D5DEACE6E488F120E8CF430B8D40088ACFCEFE04EF7542BAE3E7"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Experimental Alt-Tab.cmd",
+      "size": 207,
+      "sha256": "B7233A902C530FD14FA47E94397B472EB3AA607C7B573325FE008AFB2F2221D7"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Native Graphics.cmd",
+      "size": 90,
+      "sha256": "E4628B951FFF0033ADA44FBEA3096919138F1FC795F3876C9096FC0A1534BA6C"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Resource-saving.cmd",
+      "size": 95,
+      "sha256": "9876D7FF6F5C6EDDAC58C15EAF497E59F12D288166EF6214368338D75129F083"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars - Sharper.cmd",
+      "size": 88,
+      "sha256": "2B80606132A8F7E2407D837AC3F086DE57CC27BAF6C82AF8A3720B3DADB93C85"
+    },
+    {
+      "path": "src/payload/Play Dominion Wars.cmd",
+      "size": 488,
+      "sha256": "3B7AE34B570E0A6370C21B71BBAEBDCE092C63673712B80BA738C14F2AA0684F"
+    },
+    {
+      "path": "src/payload/Recover Dominion Wars Desktop.cmd",
+      "size": 172,
+      "sha256": "60805D77334257B261CF3EFE9AA8DFF4E5EF1B1725FACB50BD30EFF965039FD1"
+    },
+    {
+      "path": "src/payload/Reset Dominion Wars Compatibility.cmd",
+      "size": 108,
+      "sha256": "74939C12319759A619DFC961FB47D9E0B83E08A8E904E160405DBF63C86E56DD"
+    },
+    {
+      "path": "src/payload/Restore-DominionWarsDesktop.ps1",
+      "size": 2908,
+      "sha256": "F7EDAD67B209F351DD1B40D5DE9556D8B8CA58D43F55709CD10F93A025614F43"
+    },
+    {
+      "path": "src/payload/Undo Dominion Wars Compatibility Reset.cmd",
+      "size": 110,
+      "sha256": "B4FAAE7D919410D81A9E677CBAD6889F07DA99D0219A41D29C33D138B1E2086B"
+    },
+    {
+      "path": "src/payload/ddraw.dll",
+      "size": 3612672,
+      "sha256": "F75F0AC48D2782F225C483DC2F1142303A513E8DD8A60793891ADE89F64755EA"
+    },
+    {
+      "path": "src/payload/tools/I6COMP-LICENSE.txt",
+      "size": 872,
+      "sha256": "4A369573CE1A194CE65A81A7D045962E74DCE6B5836161387D67847E7B8E3533"
+    },
+    {
+      "path": "src/payload/tools/i6comp.exe",
+      "size": 114688,
+      "sha256": "1181AE0DADA52EA5A5990D11F966E5986BF0A01614D2D5E5AD63B7C79E29FA29"
+    },
+    {
+      "path": "tests/ExitProbe.cs",
+      "size": 484,
+      "sha256": "3B3D162FF433838A53E1B6C87DE53BB9DA3B5A20C3B23B1AC5C3111034E32BEB"
+    },
+    {
+      "path": "tests/Test-FocusDefaults.ps1",
+      "size": 10570,
+      "sha256": "36C684CBD3E3419CCA8B24F0264DCC629E8AA6F70593AC9A6525F73CF1875620"
+    },
+    {
+      "path": "tests/Test-FocusSession.ps1",
+      "size": 5393,
+      "sha256": "0CB87C542B15BF3B76BB542E590E4AEF7F87FBA10AF0A0B905F8C0F756A17B32"
+    },
+    {
+      "path": "tests/Test-InstallerActivity.ps1",
+      "size": 7655,
+      "sha256": "4C6094091B74ACB38F4361F8481885C19539D4D7F39916EC06B99C72C374E36D"
+    },
+    {
+      "path": "tests/Test-InstallerConsole.ps1",
+      "size": 4853,
+      "sha256": "C1F4D82B396C848A582FA159F50788EF2F7D31CE257DBC601B0EDECEB5E6305A"
+    },
+    {
+      "path": "tests/Test-InstallerConsoleInteractive.ps1",
+      "size": 1720,
+      "sha256": "14843CA319BF054C9C8105952FDC24F35CE0F6F64E9C37C4FD849B479C20B61D"
+    },
+    {
+      "path": "tests/Test-InstallerEntryPoint.ps1",
+      "size": 6195,
+      "sha256": "C4F23BFE1854AB60464AC670EB2E5587BF2B4099B9BA89EDD29F600FE9FA7D33"
+    },
+    {
+      "path": "tests/Test-InstallerMedia.ps1",
+      "size": 4652,
+      "sha256": "205210AF15898BED13A6950F50B74068900F596EE8FA3EB2865C60F2ED98888A"
+    },
+    {
+      "path": "tests/Test-LaunchOrchestration.ps1",
+      "size": 12580,
+      "sha256": "62FA5011B028F886932A1414273BFE09DF1123B52271A8DEBD882B139B001F65"
+    },
+    {
+      "path": "tests/Test-Launcher.ps1",
+      "size": 6541,
+      "sha256": "264DE6CE84A47D3198977279E2BD0F197BE214E8A55CD30889A0195FD1B25700"
+    },
+    {
+      "path": "tests/Test-Lifecycle.ps1",
+      "size": 8619,
+      "sha256": "43BECC1F83946139260D096F5AEC279456D6AF34755578A1CF00F73BE3E0E064"
+    },
+    {
+      "path": "tests/Test-MinimalModuleEnvironment.ps1",
+      "size": 966,
+      "sha256": "F281CBA117304ED541BB5C7005D9D30D3082EFEED67B1A24D005A0B18804A6F0"
+    },
+    {
+      "path": "tests/Test-NativeRuntime.ps1",
+      "size": 1839,
+      "sha256": "59B0E1C67C6840ABDF23BF02B6169FCE24A19F050F5DAE7D3B6306C1B565560A"
+    },
+    {
+      "path": "tests/Test-Player.ps1",
+      "size": 3229,
+      "sha256": "583261689A025580EC7170914DA657B79EBA548D4A7F951FE947D59997506C5B"
+    },
+    {
+      "path": "tests/Test-RealDesktopRecovery.ps1",
+      "size": 10942,
+      "sha256": "F4D16FAB6ECC51DE8B133869E7B63A5263341419DC50E489C29D801DED1885AF"
+    },
+    {
+      "path": "tests/Test-RecoveryAndProfiles.ps1",
+      "size": 6487,
+      "sha256": "4CA5060C1140B271E50A55DA33DB3C80B1D81A6C90DD14320974F25863B21A0C"
+    },
+    {
+      "path": "tests/Test-RegistrationFailure.ps1",
+      "size": 3786,
+      "sha256": "38C033A01D10AC6DF25C033DC6558FAA69749A15E5A19A4ADABB0046BFE8BA8D"
+    },
+    {
+      "path": "tests/Test-RegistrationRollback.ps1",
+      "size": 1636,
+      "sha256": "6392B0E786080A20F29D8B3D4F99144008DC2DEE66A9F26B71599552CB7ED368"
+    },
+    {
+      "path": "tests/Test-Setup.ps1",
+      "size": 4234,
+      "sha256": "D093B7104212E5C22A0A142B648CC6580DC3A88700B58A02AB5C217470CC275D"
+    },
+    {
+      "path": "tests/Test-Shortcuts.ps1",
+      "size": 2880,
+      "sha256": "B70440CA9D83B7FBDE188DCCCAE0550065F4D03D28F457579E5746041FF78D43"
+    },
+    {
+      "path": "tests/Test-VisualPresets.ps1",
+      "size": 4332,
+      "sha256": "EF224ED9F879D667B76FB3565C784130B51CFAD0932003829A1C485898DFFC3E"
+    },
+    {
+      "path": "third_party/DDrawCompat-focus/DDrawCompat-0.7.1-focus.patch",
+      "size": 19171,
+      "sha256": "E9B79F93A20AF711C1DE98377FAE3C90A6B8E0EB41F8086FF86500E71E0953B0"
+    },
+    {
+      "path": "third_party/DDrawCompat-focus/LICENSE.txt",
+      "size": 694,
+      "sha256": "75FCA8C3A867AFB7EDA9198CC38917F7805DD86EB74AC4464F0D892FF75ABB16"
+    },
+    {
+      "path": "third_party/DDrawCompat-focus/README.md",
+      "size": 5430,
+      "sha256": "334ACA4832202BA45F8606196ED959D2B5F3F752C517248B9C468CA6DB818479"
+    }
+  ]
+}

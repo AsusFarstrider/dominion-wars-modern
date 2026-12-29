@@ -32,7 +32,11 @@ internal static class SetupHost {
                 Directory.CreateDirectory(root);
                 using (var zip = new ZipArchive(data, ZipArchiveMode.Read)) {
                     foreach (var entry in zip.Entries) {
-                        string path = Path.GetFullPath(Path.Combine(root, entry.FullName));
+                        // Preserve the legacy setup host's flat temporary directory.
+                        string name = entry.FullName;
+                        if (name.StartsWith("installer/", StringComparison.Ordinal)) name = name.Substring("installer/".Length);
+                        else if (name.StartsWith("src/payload/", StringComparison.Ordinal)) name = name.Substring("src/".Length);
+                        string path = Path.GetFullPath(Path.Combine(root, name));
                         if (!path.StartsWith(root + "\\", StringComparison.OrdinalIgnoreCase) || entry.FullName.Contains(":"))
                             throw new InvalidDataException("Unexpected package path.");
                         Directory.CreateDirectory(Path.GetDirectoryName(path));

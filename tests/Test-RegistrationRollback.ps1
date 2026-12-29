@@ -1,6 +1,6 @@
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-. (Join-Path $root 'SetupRegistration.ps1')
+. (Join-Path $root 'installer\SetupRegistration.ps1')
 $id=[guid]::NewGuid().ToString('N')
 $game=Join-Path $root ".test-registration-rollback-$id"
 $cache=Join-Path $game 'note.txt'

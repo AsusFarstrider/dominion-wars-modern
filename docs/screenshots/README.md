@@ -3,7 +3,7 @@
 Supplied by the project owner for the Modernizer README, 2026-10-28. These are
 unedited captures of the original game, not remastered assets or native-resolution
 upgrade demonstrations. Capture dimensions do not establish internal rendering
-resolution. See [the testing record](../../TESTING.md) for validation boundaries.
+resolution. See [the testing record](../TESTING.md) for validation boundaries.
 
 - `main-menu.png`: original main menu showing official game version 1.04.
 - `steamrunner-gameplay.png`: Steamrunner-class ship and original mission HUD.

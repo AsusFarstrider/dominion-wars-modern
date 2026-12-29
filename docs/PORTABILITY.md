@@ -20,7 +20,7 @@ unvalidated. Packaged baseline and optional focus regressions also passed on
 2026-10-16 on that AMD system. Windows 10 / Intel Core i5-3570K / NVIDIA GTX 670
 now has original-media installation and brief first-mission evidence, plus a
 separate installer click-guard pass; optional focus mode is not validated there.
-See [the dated testing record](../TESTING.md) for the distinction. The current clean-install sequence is in
+See [the dated testing record](TESTING.md) for the distinction. The current clean-install sequence is in
 [new-system testing](NEW-SYSTEM-TESTING.md). The 0.4 findings below are historical.
 
 Optional per-run Sharper, Enhanced 3D and Resource-saving presets now isolate
@@ -62,7 +62,7 @@ remove avoidable launcher assumptions; they do not establish universal support.
 | One normal launcher with capability-based backend adjustment | Non-DX12 hardware should not need a vendor-specific package or be forced through D3D9On12 | Pure selection and dummy-process orchestration checks; multi-vendor gameplay pending |
 
 These additions are implemented and included in the 0.4 candidate. Its short
-baseline run worked except Alt+Tab; see [testing evidence](../TESTING.md).
+baseline run worked except Alt+Tab; see [testing evidence](TESTING.md).
 That run does not validate fallback sizes, alternative GPUs, longer-session
 stability, or optional visual presets.
 

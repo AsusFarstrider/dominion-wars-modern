@@ -61,7 +61,7 @@ above describes the automated-only state before this subsequent session.
 ## Candidate 0.6.0-alpha installer reliability (2026-10-16)
 
 Installer-only changes leave every game-managed launcher, profile and graphics
-binary unchanged. The new `payload/DominionWarsInstall.psm1` is used by the
+binary unchanged. The new `src/payload/DominionWarsInstall.psm1` is used by the
 installer, not copied into the game. It uses .NET background file workers and a
 no-console native helper with closed stdin and concurrently drained stdout/stderr.
 Measured progress is reported roughly every five seconds; sixty seconds of no
@@ -193,7 +193,7 @@ The publication candidate adds updated documentation/release notes only; its
 runtime files must remain byte-identical to that tested archive.
 
 Clean Intel/NVIDIA installer retesting, actual different-resolution transitions and
-longer focus-mode sessions remain pending; see [new-system testing](docs/NEW-SYSTEM-TESTING.md).
+longer focus-mode sessions remain pending; see [new-system testing](NEW-SYSTEM-TESTING.md).
 
 ## Installed stability safeguards and 1024×768 check (2026-10-13)
 
@@ -403,7 +403,7 @@ A subsequent baseline run changed only `LogLevel = debug`, using the same releas
 DLL. It captured the reported error in the primary surface's Restore call while
 the game window was still minimized, inside `WM_ACTIVATE` handling. The trace
 and read-only executable inspection narrow the next investigation to restoration/
-activation ordering; see [focus-loss findings](docs/COMPATIBILITY.md#alt-tab-failure-investigation).
+activation ordering; see [focus-loss findings](COMPATIBILITY.md#alt-tab-failure-investigation).
 The diagnostic harness restored the exact packaged baseline profile on exit;
 debug logging is disabled. This approximately 58-second diagnostic run also exited
 with code 0 and restored the desktop, despite the visible error.
@@ -456,7 +456,7 @@ remains unsupported. Longer play, repeated transitions and other hardware still
 need testing. Exact passed DLL SHA-256:
 `3AA11B1C81A21C6EF5FB85D2DC31DEEC7EB8217F637094E9ED7B9F6D6BC90490`.
 Source and harness
-are documented in [the focus experiment](experiments/focus-guard/README.md), not
+are documented in the original focus experiment (private research), not
 included in the release manifest. The normal installation and packaged DLL/profile
 remain unchanged.
 
@@ -477,7 +477,7 @@ next-launch recovery before an ordinary baseline run.
 A non-playable fixture passed installation, repair and removal of all eighteen
 managed files, including the four preset command wrappers. The user's working
 installation/shortcut/saves were not changed; no real game or display switch was
-used for these checks. See [graphics experiments](docs/GRAPHICS.md) for the later
+used for these checks. See [graphics experiments](GRAPHICS.md) for the later
 comparison plan. Automatic success does not establish a visual/performance win.
 
 ## Candidate 0.3 safety and portability checks (2026-10-09)
@@ -514,7 +514,7 @@ the helper test requires normal local process/file access outside the Codex
 execution sandbox. A sandbox file-replacement denial was not treated as a
 successful helper run.
 
-See [portability work](docs/PORTABILITY.md) for implemented wins, intentionally
+See [portability work](PORTABILITY.md) for implemented wins, intentionally
 deferred guesses, reproducible developer checks, and the later gameplay matrix.
 
 ## Candidate portability changes (2026-10-09)
@@ -541,7 +541,7 @@ and no game was launched. The sandbox denied CIM inventory and mode tests, which
 was separately verified to be an execution restriction rather than hardware failure.
 
 This newer OS/driver combination and the updated launcher have **not** received
-the extended gameplay validation described below. See [portability work](docs/PORTABILITY.md)
+the extended gameplay validation described below. See [portability work](PORTABILITY.md)
 for the test matrix and reproducible test commands.
 
 ### Real candidate startup and exit

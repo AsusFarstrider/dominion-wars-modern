@@ -3,7 +3,7 @@ param([Parameter(Mandatory=$true)][string]$VerifiedGame)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 3.0
 $root=Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsFocus.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsFocus.psm1') -Force
 $script:checks=0
 function Assert([bool]$Pass,[string]$Message) {
     if (-not $Pass) { throw "FAIL: $Message" }
@@ -147,8 +147,8 @@ Stop-DominionWarsFocusInputSession $session
 $rejected=$false
 try { $null=Start-DominionWarsFocusInputSession -Process ([Diagnostics.Process]::GetCurrentProcess()) -GamePath $gamePath } catch { $rejected=$true }
 Assert $rejected 'Production startup refuses to attach to an unrelated process'
-$scriptText=Get-Content -LiteralPath (Join-Path $root 'payload\Launch-DominionWars.ps1') -Raw
+$scriptText=Get-Content -LiteralPath (Join-Path $root 'src\payload\Launch-DominionWars.ps1') -Raw
 Assert ($scriptText -match "\`$FocusMode = 'Auto'") 'PowerShell entry point defaults to automatic focus support'
-$baselineText=Get-Content -LiteralPath (Join-Path $root 'payload\Play Dominion Wars - Baseline.cmd') -Raw
+$baselineText=Get-Content -LiteralPath (Join-Path $root 'src\payload\Play Dominion Wars - Baseline.cmd') -Raw
 Assert ($baselineText -match '-FocusMode Baseline') 'Stock-compatibility command explicitly opts out'
 Write-Host "PASS: $script:checks default focus and keyboard recovery checks; no game, input or display changes."

@@ -5,7 +5,7 @@ Set-StrictMode -Version 3.0
 $root = Split-Path -Parent $PSScriptRoot
 $scratch = Join-Path $root ('.test-installer-entry-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
-Import-Module (Join-Path $root 'payload\DominionWarsInstall.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsInstall.psm1') -Force
 $null = Start-DWInstallLog -Action Test -Root $scratch
 $checks = 0
 function Assert([bool]$Condition, [string]$Message) {
@@ -22,7 +22,7 @@ foreach ($name in @('binkw32.dll','rs\Bolts\ds9blt.blt','rs\Bolts\ds9dat.blt', '
 $marker = Join-Path $scratch 'successful-install.marker'
 $logs = Join-Path $scratch 'Persistent install logs'
 $target = Join-Path $scratch 'Fresh installation with spaces'
-$modernizer = Join-Path $root 'DominionWarsModernizer.ps1'
+$modernizer = Join-Path $root 'installer\DominionWarsModernizer.ps1'
 $powershell = Join-Path $PSHOME 'powershell.exe'
 $arguments = @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $modernizer, 'Install', '-SourcePath', $fixture, '-Destination', $target, '-NoDesktopShortcut', '-LogDirectory', $logs, '-CompletionMarker', $marker)
 Invoke-DWInstallHelper -Executable $powershell -Arguments $arguments -ExpectedOutput $marker -Label 'Installer entry success' -LogRoot $scratch
@@ -43,7 +43,7 @@ Assert ($failedLogs.Count -eq 1 -and (Get-Content -LiteralPath $failedLogs[0].Fu
 # An exit-zero interruption simulation must not be advertised as installation success.
 $batchFixture = Join-Path $scratch 'Batch fixture'
 New-Item -ItemType Directory -Path $batchFixture | Out-Null
-Copy-Item -LiteralPath (Join-Path $root 'Install Dominion Wars.cmd') -Destination $batchFixture
+Copy-Item -LiteralPath (Join-Path $root 'installer\Install Dominion Wars.cmd') -Destination $batchFixture
 $stub = @'
 param([string]$Action, [string]$CompletionMarker)
 if ($env:DW_TEST_ENTRY_MODE -eq 'success') { [IO.File]::WriteAllText($CompletionMarker, 'Dominion Wars installation completed successfully.' + [Environment]::NewLine) }

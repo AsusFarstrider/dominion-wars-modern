@@ -6,7 +6,7 @@ param(
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsInstall.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsInstall.psm1') -Force
 $guard = $null
 try {
     $guard = Start-DWInstallConsoleGuard

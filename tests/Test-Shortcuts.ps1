@@ -6,7 +6,7 @@ $scratch = Join-Path $root ('.test-shortcuts-' + [guid]::NewGuid().ToString('N')
 $desktop = Join-Path $scratch 'Fake desktop'
 $game = Join-Path $scratch 'Fake game'
 New-Item -ItemType Directory -Path $desktop,$game -Force | Out-Null
-. (Join-Path $root 'DominionWarsModernizer.ps1') Status -Destination $game | Out-Null
+. (Join-Path $root 'installer\DominionWarsModernizer.ps1') Status -Destination $game | Out-Null
 function Assert([bool]$Condition, [string]$Message) {
     if (-not $Condition) { throw "FAIL: $Message" }; Write-Host "PASS: $Message"
 }

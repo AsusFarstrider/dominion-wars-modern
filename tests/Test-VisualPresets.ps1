@@ -3,11 +3,11 @@ param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version 3.0
 $root = Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 $scratch = Join-Path $root ('.test-visual-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 $profile = Join-Path $scratch 'DDrawCompat-ds9dw.ini'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $profile
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $profile
 $null = Set-DominionWarsGraphicsBackend -ProfilePath $profile -Backend Native
 Add-Content -LiteralPath $profile -Value "# User setting retained`r`nTextureFilter = app`r`nAntialiasing = msaa2x" -Encoding UTF8
 $before = Get-DominionWarsFileHash $profile

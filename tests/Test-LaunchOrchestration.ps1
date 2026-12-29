@@ -2,11 +2,11 @@
 param([string]$VerifiedGame)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-$launcher = Join-Path $root 'payload\Launch-DominionWars.ps1'
+$launcher = Join-Path $root 'src\payload\Launch-DominionWars.ps1'
 $scratch = Join-Path $root ('.test-orchestration-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 $profile = Join-Path $scratch 'DDrawCompat-ds9dw.ini'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $profile
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $profile
 $probe = Join-Path $scratch 'probe.exe'
 $compiler = Join-Path $env:SystemRoot 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
 & $compiler /nologo /target:winexe "/out:$probe" (Join-Path $PSScriptRoot 'ExitProbe.cs')
@@ -107,7 +107,7 @@ Assert ($LASTEXITCODE -eq 37 -and [DominionWarsDisplayMode]::ApplyCalls -eq 1) '
 & $launcher -GamePath $probe -VisualPreset Enhanced3D -ConfigureOnly -NoRecoveryWatchdog
 Assert ($LASTEXITCODE -eq 1 -and [DominionWarsDisplayMode]::ApplyCalls -eq 0 -and
     (Get-FileHash -LiteralPath $profile).Hash -eq $hash) 'Per-run preset cannot be left applied by ConfigureOnly'
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 $null = Start-DominionWarsVisualPreset -GameRoot $scratch -Preset Enhanced3D
 $pendingHash = (Get-FileHash -LiteralPath $profile).Hash
 & $launcher -GamePath $probe -DiagnoseOnly -NoRecoveryWatchdog
@@ -136,7 +136,7 @@ if ($VerifiedGame) {
     # Only process creation is redirected to the harmless probe; the game never runs.
     Copy-Item -LiteralPath (Join-Path $VerifiedGame 'ds9dw.exe') -Destination $scratch
     foreach ($name in @('ddraw.dll','DDrawCompat-Focus.dll','DDrawCompat-ds9dw.ini')) {
-        Copy-Item -LiteralPath (Join-Path $root ('payload\'+$name)) -Destination $scratch -Force
+        Copy-Item -LiteralPath (Join-Path $root ('src\payload\'+$name)) -Destination $scratch -Force
     }
     $defaultProfileHash=(Get-FileHash -LiteralPath $profile).Hash
     $defaultWrapperHash=(Get-FileHash -LiteralPath (Join-Path $scratch 'ddraw.dll')).Hash

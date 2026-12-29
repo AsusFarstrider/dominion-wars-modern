@@ -90,4 +90,4 @@ read/access errors disable the keyboard assistance and are logged, rather than
 terminating the game. Handles close on exit. This is new launcher code with
 automated fake-native coverage, not a live acceptance result for this candidate.
 
-See [TESTING.md](../../TESTING.md) and the [new-system guide](../../docs/NEW-SYSTEM-TESTING.md).
+See [TESTING.md](../../docs/TESTING.md) and the [new-system guide](../../docs/NEW-SYSTEM-TESTING.md).

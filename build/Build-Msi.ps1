@@ -1,9 +1,10 @@
-# Build with pwsh -NoProfile -File Build-Msi.ps1
+# From the repository root: pwsh -NoProfile -File .\build\Build-Msi.ps1
+$root=Split-Path -Parent $PSScriptRoot
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
 $manifest=Get-Content (Join-Path $PSScriptRoot 'MANIFEST.json') -Raw | ConvertFrom-Json
 if($manifest.version -ne '0.9.0-alpha'){throw 'Update MSI identity for this release'}
-$run=New-Item -ItemType Directory -Path (Join-Path $PSScriptRoot ('releases/msi-'+[guid]::NewGuid().ToString('N')))
+$run=New-Item -ItemType Directory -Path (Join-Path $root ('releases/msi-'+[guid]::NewGuid().ToString('N')))
 $msi=Join-Path $run.FullName 'DominionWarsModernizer-0.9.0-alpha.msi'
 $work=New-Item -ItemType Directory -Path (Join-Path $run.FullName 'build')
 $installer=New-Object -ComObject WindowsInstaller.Installer
@@ -58,7 +59,7 @@ Table Media '`DiskId` SHORT NOT NULL, `LastSequence` SHORT NOT NULL, `DiskPrompt
 $files=@('Setup.ps1','SetupRegistration.ps1','DominionWarsModernizer.ps1','LICENSE.txt','payload/DominionWarsInstall.psm1','payload/tools/i6comp.exe','payload/tools/I6COMP-LICENSE.txt')
 # Read the runtime list as literals, without executing the installer.
 $tokens=$errors=$null
-$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'DominionWarsModernizer.ps1'),[ref]$tokens,[ref]$errors)
+$ast=[Management.Automation.Language.Parser]::ParseFile((Join-Path $root 'installer/DominionWarsModernizer.ps1'),[ref]$tokens,[ref]$errors)
 $list=$ast.Find({param($node) $node -is [Management.Automation.Language.AssignmentStatementAst] -and $node.Left.Extent.Text -eq '$script:ManagedNames'},$true)
 foreach($item in $list.Right.FindAll({param($node) $node -is [Management.Automation.Language.StringConstantExpressionAst]},$true)){
     $files+='payload/'+$item.Value
@@ -67,8 +68,9 @@ $files+='Artwork.exe','WindowHost.exe'
 if($errors -or $files.Count -ne 37){throw "Unexpected runtime inventory: $($files.Count)"}
 $compiler=Join-Path $env:SystemRoot 'Microsoft.NET\Framework\v4.0.30319\csc.exe'
 foreach($tool in 'WindowHost','Artwork'){
-    $src=Join-Path $PSScriptRoot "$tool.cs"
-    if((Get-FileHash $src).Hash -ne ($manifest.files | Where-Object path -eq "$tool.cs").sha256){throw "Invalid $tool source"}
+    $sourcePath=if($tool -eq 'Artwork'){'installer/Artwork.cs'}else{'src/WindowHost.cs'}
+    $src=Join-Path $root $sourcePath
+    if((Get-FileHash $src).Hash -ne ($manifest.files | Where-Object path -eq $sourcePath).sha256){throw "Invalid $tool source"}
     $bits=if($tool -eq 'Artwork'){'x86'}else{'anycpu'}
     & $compiler /nologo /target:winexe "/platform:$bits" "/out:$work\$tool.exe" $src
     if($LASTEXITCODE){throw "Build failed: $tool"}
@@ -76,11 +78,14 @@ foreach($tool in 'WindowHost','Artwork'){
 $ddf=@('.Set Cabinet=ON','.Set Compress=ON','.Set CompressionType=MSZIP','.Set MaxDiskSize=0','.Set CabinetNameTemplate=runtime.cab','.Set DiskDirectoryTemplate=.')
 $i=0
 foreach($path in $files){
-    $inputFile=Join-Path $PSScriptRoot $path
-    $entry=@($manifest.files | Where-Object path -eq $path)
+    # $path is the existing MSI path and component identity, not the checkout path.
     if($path -in 'WindowHost.exe','payload/WindowHost.exe','Artwork.exe'){
         $inputFile=Join-Path $work.FullName ([IO.Path]::GetFileName($path))
         $entry=@(Get-FileHash $inputFile | Select-Object @{n='sha256';e={$_.Hash}})
+    }else{
+        $sourcePath=if($path.StartsWith('payload/')){"src/$path"}elseif($path -eq 'LICENSE.txt'){$path}else{"installer/$path"}
+        $inputFile=Join-Path $root $sourcePath
+        $entry=@($manifest.files | Where-Object path -eq $sourcePath)
     }
     if($entry.Count -ne 1 -or $path -notmatch '^(payload/(tools/)?)?[a-zA-Z0-9 .-]+$'){throw "Invalid input: $path"}
     $i++

@@ -2,12 +2,12 @@
 param([Parameter(Mandatory=$true)][string]$VerifiedGame)
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsFocus.psm1') -Force
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsFocus.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 $scratch=Join-Path $root ('.test-focus-session-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 Copy-Item -LiteralPath (Join-Path $VerifiedGame 'ds9dw.exe') -Destination $scratch
-foreach ($name in @('ddraw.dll','DDrawCompat-Focus.dll','DDrawCompat-ds9dw.ini')) { Copy-Item -LiteralPath (Join-Path $root ('payload\'+$name)) -Destination $scratch }
+foreach ($name in @('ddraw.dll','DDrawCompat-Focus.dll','DDrawCompat-ds9dw.ini')) { Copy-Item -LiteralPath (Join-Path $root ('src\payload\'+$name)) -Destination $scratch }
 $wrapper=Join-Path $scratch 'ddraw.dll'; $profile=Join-Path $scratch 'DDrawCompat-ds9dw.ini'
 $pending=Join-Path $scratch '.dw-launcher\focus-session.json'
 $baseline=Get-DominionWarsFileHash $wrapper; $original=Get-DominionWarsFileHash $profile
@@ -35,14 +35,14 @@ Assert ($rejected -and (Get-DominionWarsFileHash $profile) -eq $later) 'Later pr
 Assert ((Get-DominionWarsFileHash $wrapper) -eq $baseline) 'Unchanged wrapper still restored on profile conflict'
 $conflict=Restore-DominionWarsFocusSession $scratch -AllowConflicts
 Assert ($conflict.PreservedChanges -and (Test-Path -LiteralPath (Join-Path $conflict.BackupPath 'conflict.json'))) 'Explicit repair/removal cleanup archives conflict evidence'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $profile -Force
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $profile -Force
 $record=Start-DominionWarsFocusSession $scratch
 $backup=Join-Path $scratch ('.dw-launcher\focus-backups\'+$record.BackupId+'\original.ini')
 [IO.File]::AppendAllText($backup,'tamper')
 $before=Get-DominionWarsFileHash $wrapper
 $rejected=$false; try { $null=Restore-DominionWarsFocusSession $scratch } catch { $rejected=$true }
 Assert ($rejected -and (Get-DominionWarsFileHash $wrapper) -eq $before) 'All backups checked before any restoration'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $backup -Force
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $backup -Force
 $record.BackupId='..\escape'; Write-DominionWarsRecoveryState -Path $pending -State $record
 $rejected=$false; try { $null=Restore-DominionWarsFocusSession $scratch } catch { $rejected=$true }
 Assert $rejected 'Recovery cannot reference a backup outside this installation'
@@ -53,13 +53,13 @@ $focus=Join-Path $scratch 'DDrawCompat-Focus.dll'
 Copy-Item -LiteralPath $profile -Destination $focus -Force
 $rejected=$false; try { $null=Start-DominionWarsFocusSession $scratch } catch { $rejected=$true }
 Assert ($rejected -and (Get-DominionWarsFileHash $wrapper) -eq $baseline) 'Tampered optional binary refused without changing stock wrapper'
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-Focus.dll') -Destination $focus -Force
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-Focus.dll') -Destination $focus -Force
 $record=Start-DominionWarsFocusSession $scratch
 Remove-Item -LiteralPath $profile
 $rejected=$false; try { $null=Restore-DominionWarsFocusSession $scratch } catch { $rejected=$true }
 Assert ($rejected -and -not (Test-Path -LiteralPath $profile)) 'Deliberate profile deletion preserved'
 $null=Restore-DominionWarsFocusSession $scratch -AllowConflicts
-Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination $profile
+Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination $profile
 Initialize-DominionWarsDisplay
 $mode=[DominionWarsDisplayMode]::GetCurrent([DominionWarsDisplayMode]::GetPrimaryDevice())
 Assert ((ConvertTo-DominionWarsFocusSnapshot $mode).Length -eq 440) 'Actual display snapshot marshals without changing the display'

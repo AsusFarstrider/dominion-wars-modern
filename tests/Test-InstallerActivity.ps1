@@ -5,7 +5,7 @@ Set-StrictMode -Version 3.0
 $root = Split-Path -Parent $PSScriptRoot
 $scratch = Join-Path $root ('.test-installer-activity-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
-Import-Module (Join-Path $root 'payload\DominionWarsInstall.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsInstall.psm1') -Force
 $log = Start-DWInstallLog -Action Test -Root $scratch
 $script:Checks = 0
 function Assert([bool]$Condition, [string]$Message) {

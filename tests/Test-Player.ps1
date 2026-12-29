@@ -1,7 +1,7 @@
 param([string]$InstalledGame)
 $ErrorActionPreference='Stop'
 $project=Split-Path $PSScriptRoot -Parent
-if (!$InstalledGame) { $InstalledGame=Join-Path $project 'payload' }
+if (!$InstalledGame) { $InstalledGame=Join-Path $project 'src\payload' }
 . (Join-Path $InstalledGame 'Launcher.ps1') -ShowLauncher
 $scratch=Join-Path $project ('.test-player-'+[guid]::NewGuid().ToString('N'))
 $settingsFile=Join-Path $scratch 'settings.json'

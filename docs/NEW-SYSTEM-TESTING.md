@@ -5,7 +5,7 @@ processor / RX 6800 XT has the longer gameplay record. Windows 10 with an Intel
 i5-3570K / NVIDIA GTX 670 has original-media installation and brief first-mission
 evidence, plus a separate installer click-guard pass. Other GPUs, Intel integrated
 graphics, hybrid laptops and longer sessions still need testing. These are not
-equivalent feature-by-feature passes; see [TESTING.md](../TESTING.md).
+equivalent feature-by-feature passes; see [TESTING.md](TESTING.md).
 Back up any existing saves before starting.
 
 Version 0.7 enables focus/capture support automatically when eligible. Older

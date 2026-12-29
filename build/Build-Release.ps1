@@ -2,8 +2,8 @@
 param([string]$OutputPath)
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version 3.0
-$root=$PSScriptRoot
-$manifestPath=Join-Path $root 'MANIFEST.json'
+$root=Split-Path -Parent $PSScriptRoot
+$manifestPath=Join-Path $PSScriptRoot 'MANIFEST.json'
 $manifest=Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
 if ($manifest.version -notmatch '^\d+\.\d+\.\d+-alpha$') { throw 'Unrecognized candidate version.' }
 if (-not $OutputPath) { $OutputPath=Join-Path $root ('releases\dominion-wars-modernizer-'+$manifest.version+'-candidate-'+[DateTime]::UtcNow.ToString('yyyyMMdd-HHmmssZ')+'.zip') }
@@ -21,7 +21,7 @@ foreach ($entry in $manifest.files) {
     New-Item -ItemType Directory -Path (Split-Path -Parent $target) -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $root $entry.path) -Destination $target
 }
-Copy-Item -LiteralPath $manifestPath -Destination $stage
+Copy-Item -LiteralPath $manifestPath -Destination (Join-Path $stage 'build\MANIFEST.json')
 New-Item -ItemType Directory -Path (Split-Path -Parent $OutputPath) -Force | Out-Null
 Add-Type -AssemblyName System.IO.Compression
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -31,7 +31,7 @@ try {
     foreach ($entry in $manifest.files) {
         $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($created,(Join-Path $stage $entry.path),($entry.path -replace '\\','/'),[IO.Compression.CompressionLevel]::Optimal)
     }
-    $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($created,(Join-Path $stage 'MANIFEST.json'),'MANIFEST.json',[IO.Compression.CompressionLevel]::Optimal)
+    $null=[IO.Compression.ZipFileExtensions]::CreateEntryFromFile($created,(Join-Path $stage 'build\MANIFEST.json'),'build/MANIFEST.json',[IO.Compression.CompressionLevel]::Optimal)
 }
 finally { $created.Dispose() }
 $archive=[IO.Compression.ZipFile]::OpenRead($archivePath)

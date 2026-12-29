@@ -31,7 +31,12 @@ Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 
 $script:ProductVersion = '0.9.0-alpha'
-Import-Module (Join-Path $PSScriptRoot 'payload\DominionWarsInstall.psm1') -Force
+# Installed setup keeps payload beside the engine; a checkout keeps it under src.
+$script:PayloadRoot = Join-Path $PSScriptRoot 'payload'
+if ((Split-Path $PSScriptRoot -Leaf) -eq 'installer' -and ![IO.Directory]::Exists($script:PayloadRoot)) {
+    $script:PayloadRoot = Join-Path (Split-Path $PSScriptRoot -Parent) 'src\payload'
+}
+Import-Module (Join-Path $script:PayloadRoot 'DominionWarsInstall.psm1') -Force
 $script:Exe101Hash = '62EB159F40CE580308130DD223ABF12A1EF9A00C2BD93B76ABEFF1FC1044CB25'
 $script:Exe104Hash = '03C20A3535D0209111FF9F3B90EBA403E059DF2BE7E784D2746ABF1535C1BE6A'
 $script:PatchHash = 'BB938C4CD1CC8484D5F14978065FB96431843A5304C5078D65F0C32706F904EC'
@@ -43,7 +48,6 @@ $script:CabHashes = [ordered]@{
     'data1.cab' = 'A3A08ED1D8AC74FB70FE4D498C4C3BBFFF229F23E512B80A731F78BA8D3CD185'
     'data2.cab' = '89E03CDB1169C103811E44A6A45755954C1E5A450A08610E2CEF2A784DA98A5F'
 }
-$script:PayloadRoot = Join-Path $PSScriptRoot 'payload'
 $script:ManagedNames = @(
     'WindowHost.exe',
     'ddraw.dll',

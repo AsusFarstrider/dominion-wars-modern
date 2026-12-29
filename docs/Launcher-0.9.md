@@ -26,7 +26,7 @@ On the Windows 11 Radeon RX 6800 XT test system, the player confirmed save/load,
 
 ## Native build details
 
-NativeProvider.zip includes the staging script, graphics profile, manifest and an x86 DDrawCompat 0.7.1 derivative ([license](../payload/DDrawCompat-LICENSE.txt)). The build uses the project's November 2026 post-mission UI work with adaptive output, original art and no physical display switching. The Native DLL SHA-256 is `0592ad866e1d11f213dc2ffd95ce8d50dd7df83403c73fc58459146a167e831e`. Its separate rendering build tree is not included here.
+NativeProvider.zip includes the staging script, graphics profile, manifest and an x86 DDrawCompat 0.7.1 derivative ([license](../src/payload/DDrawCompat-LICENSE.txt)). The build uses the project's November 2026 post-mission UI work with adaptive output, original art and no physical display switching. The Native DLL SHA-256 is `0592ad866e1d11f213dc2ffd95ce8d50dd7df83403c73fc58459146a167e831e`. Its separate rendering build tree is not included here.
 
 ## Remaining testing
 

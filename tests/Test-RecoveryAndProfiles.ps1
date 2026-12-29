@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
+Import-Module (Join-Path $root 'src\payload\DominionWarsLauncher.psm1') -Force
 $scratch = Join-Path $root ('.test-recovery-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $scratch | Out-Null
 function Assert([bool]$Condition, [string]$Message) {
@@ -46,7 +46,7 @@ $snapshot = $current | ConvertTo-Json | ConvertFrom-Json
 $roundtrip = ConvertFrom-DominionWarsModeSnapshot $snapshot
 Assert ($roundtrip.dmSize -eq $current.dmSize -and $roundtrip.dmDisplayFrequency -eq $current.dmDisplayFrequency -and
     $roundtrip.dmPelsWidth -eq $current.dmPelsWidth -and $roundtrip.dmFields -eq $current.dmFields) 'Complete native display snapshot survives JSON round trip'
-$recovery = Start-DominionWarsRecovery -HelperPath (Join-Path $root 'payload\Restore-DominionWarsDesktop.ps1') -Device $device `
+$recovery = Start-DominionWarsRecovery -HelperPath (Join-Path $root 'src\payload\Restore-DominionWarsDesktop.ps1') -Device $device `
     -Original $current -Temporary $current -GameRoot $scratch -StatePath (Join-Path $scratch 'recovery.json')
 try {
     Assert $recovery.State.Ready 'Independent helper signals readiness before any mode change'
@@ -64,13 +64,13 @@ finally {
 
 $profileNames = @('DDrawCompat-ds9dw.ini', 'DDrawCompat.ini', 'DDrawCompatOverlay-ds9dw.ini')
 foreach ($name in $profileNames) {
-    Copy-Item -LiteralPath (Join-Path $root 'payload\DDrawCompat-ds9dw.ini') -Destination (Join-Path $scratch $name)
+    Copy-Item -LiteralPath (Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini') -Destination (Join-Path $scratch $name)
 }
 $originalHashes = @{}
 foreach ($name in $profileNames) { $originalHashes[$name] = Get-DominionWarsFileHash (Join-Path $scratch $name) }
 $backup = Reset-DominionWarsProfile $scratch
 $clean = [IO.File]::ReadAllText((Join-Path $scratch 'DDrawCompat-ds9dw.ini')).Replace("`r`n", "`n")
-$packaged = [IO.File]::ReadAllText((Join-Path $root 'payload\DDrawCompat-ds9dw.ini')).Replace("`r`n", "`n")
+$packaged = [IO.File]::ReadAllText((Join-Path $root 'src\payload\DDrawCompat-ds9dw.ini')).Replace("`r`n", "`n")
 Assert ($clean -eq $packaged) 'Reset recipe matches the packaged profile without drift'
 Assert (-not (Test-Path -LiteralPath (Join-Path $scratch 'DDrawCompatOverlay-ds9dw.ini')) -and
     -not (Test-Path -LiteralPath (Join-Path $scratch 'DDrawCompat.ini'))) 'Reset removes conflicting game-local overlays only after backing them up'

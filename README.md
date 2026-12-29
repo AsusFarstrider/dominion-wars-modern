@@ -367,10 +367,10 @@ are for an existing, unmodified and structurally complete North American 1.04
 installation; the ordinary CD workflow above does not need commands.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DominionWarsModernizer.ps1 Status -Destination 'C:\Games\Dominion Wars'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DominionWarsModernizer.ps1 Install -SourcePath 'C:\Games\Dominion Wars' -Destination 'C:\Games\Dominion Wars'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DominionWarsModernizer.ps1 Repair -Destination 'C:\Games\Dominion Wars'
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\DominionWarsModernizer.ps1 Uninstall -Destination 'C:\Games\Dominion Wars'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\DominionWarsModernizer.ps1 Status -Destination 'C:\Games\Dominion Wars'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\DominionWarsModernizer.ps1 Install -SourcePath 'C:\Games\Dominion Wars' -Destination 'C:\Games\Dominion Wars'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\DominionWarsModernizer.ps1 Repair -Destination 'C:\Games\Dominion Wars'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\installer\DominionWarsModernizer.ps1 Uninstall -Destination 'C:\Games\Dominion Wars'
 ```
 
 Use your actual path. An installed 1.01 tree is not accepted directly: update it
@@ -378,7 +378,7 @@ with the official patch first or use the mounted-media workflow.
 Repair requires the known 1.04 executable and Modernizer state; it cannot repair
 arbitrary game assets. Removal preserves later changes without an original
 backup, so a backend-modified INI may remain. `-NoDesktopShortcut` opts out of
-shortcut changes, and `Get-Help .\DominionWarsModernizer.ps1 -Detailed` lists parameters.
+shortcut changes, and `Get-Help .\installer\DominionWarsModernizer.ps1 -Detailed` lists parameters.
 
 From the **installed game folder**, advanced launcher examples include:
 
@@ -391,12 +391,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Launch-DominionWars.ps
 
 ### Development and testing
 
-- [Dated validation and unresolved investigations](TESTING.md)
+The repository separates [launcher and runtime files](src/), [setup and maintenance](installer/),
+[build scripts](build/), [tests](tests/) and [third-party notices and patches](third_party/).
+These are source paths, not folders to copy into the game. The MSI still places the
+launcher and compatibility files alongside `ds9dw.exe`.
+
+- [Dated validation and unresolved investigations](docs/TESTING.md)
 - [Technical compatibility findings](docs/COMPATIBILITY.md)
 - [New-system testing guide](docs/NEW-SYSTEM-TESTING.md)
 - [Broader-hardware work and developer checks](docs/PORTABILITY.md)
 - [Release notes](RELEASE-NOTES.md)
-- [Source manifest](MANIFEST.json) · [MSI build script](Build-Msi.ps1) (run with PowerShell 7 on Windows: `pwsh -NoProfile -File .\Build-Msi.ps1`)
+- [Source manifest](build/MANIFEST.json) · [MSI build script](build/Build-Msi.ps1) (run with PowerShell 7 on Windows: `pwsh -NoProfile -File .\build\Build-Msi.ps1`)
 
 The accepted NA 1.04 executable SHA-256 is:
 
@@ -420,7 +425,7 @@ assets, official patch, modified game executable, no-CD patch or DRM bypass**.
 You must supply legitimate original media and the required patch.
 
 - **DDrawCompat 0.7.1:** Narzoul's compatibility wrapper. The bundled license is
-  [included here](payload/DDrawCompat-LICENSE.txt);
+  [included here](src/payload/DDrawCompat-LICENSE.txt);
   [upstream source](https://github.com/narzoul/DDrawCompat).
 - **Native (0.9):** a separate DDrawCompat 0.7.1 derivative with
   adaptive rendering and original UI positioning, under the same BSD Zero
@@ -430,7 +435,7 @@ You must supply legitimate original media and the required patch.
   [build/provenance record](third_party/DDrawCompat-focus/README.md).
 - **i6comp v0.20:** created by fOSSiL and updated by Morlac; the bundled helper is
   hash-verified. Its headers authorize use with proper credit; the
-  [attribution and authorization text](payload/tools/I6COMP-LICENSE.txt) accompany it.
+  [attribution and authorization text](src/payload/tools/I6COMP-LICENSE.txt) accompany it.
 - **Jiri Dvorak's historical wrapper/source:** research provenance for the broken
   texture path and POW2 workaround. That wrapper binary, source and game code
   are not shipped in this project.

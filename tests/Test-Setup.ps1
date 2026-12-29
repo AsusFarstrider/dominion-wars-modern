@@ -9,7 +9,7 @@ Copy-Item -LiteralPath (Join-Path $VerifiedGame 'ds9dw.exe') -Destination $gameR
 foreach ($name in 'binkw32.dll','rs\Bolts\ds9blt.blt','rs\Bolts\ds9dat.blt','rs\Bolts\ds9media.blt','rs\Missions\shipcapt.mis','rs\Video\IntroDS9.bik','example.sav') {
     New-Item -ItemType File -Path (Join-Path $gameRoot $name) -Force | Out-Null
 }
-. (Join-Path $root 'Setup.ps1') -Destination $gameRoot -SetupExe $SetupExe
+. (Join-Path $root 'installer\Setup.ps1') -Destination $gameRoot -SetupExe $SetupExe
 $form.ShowInTaskbar=$false
 $form.Opacity=0
 $form.Show()
@@ -45,7 +45,7 @@ Assert-Setup ($wizard.Page -eq 'Review' -and $shortcut.Checked) 'in-place setup 
 $shortcut.Checked=$false
 Invoke-SetupTest
 if ($SetupExe) {
-    . (Join-Path $root 'SetupRegistration.ps1')
+    . (Join-Path $root 'installer\SetupRegistration.ps1')
     $name = Get-DWSetupKey $gameRoot
     $cache = Join-Path $gameRoot '.dw-modernizer\DominionWarsSetup.exe'
     $entry = Get-ItemProperty -LiteralPath "HKCU:\$name"
