@@ -11,11 +11,39 @@ keeps the original game and assets intact; this is not a remaster.
 
 [Install](#how-to-install) · [Troubleshooting](#troubleshooting) · [Technical information](#technical-information)
 
-**[Download DominionWarsSetup.exe](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)** · [0.8.0-alpha notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha)
+**[Download DominionWarsSetup.exe (0.8.0-alpha)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.8.0-alpha/DominionWarsSetup.exe)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.8.0-alpha)
 
 The new Windows wizard handles installation, repair and removal. Alt+Tab and
 Windows screenshot support remain on by default where supported.
 [Previous version: 0.7.0-alpha](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.7.0-alpha).
+
+## Launcher V2 — 0.9.0-alpha development source
+
+The installer linked above is **0.8.0-alpha**. It does not include Launcher V2.
+The [0.9 development build](docs/Launcher-0.9.md) adds a graphical mode selector
+to the usual desktop shortcut. Choose a mode and click **Play**.
+
+> [!WARNING]
+> **Enhanced is currently broken and greyed out.** The 2× preset left ghost
+> cursors on screen and the game closed unexpectedly on Alt+Tab. If Enhanced
+> was saved, the launcher opens on Classic instead, even with Skip launcher on.
+> Avoid the older Enhanced 3D command file too.
+
+- **Classic** is the default and fallback. It retains the 0.8 compatibility fixes.
+- **Native (experimental)** was playable in Federation Mission 1 at 2560×1440.
+  Save/load, Alt+Tab, taskbar restore and screenshots worked on the test PC.
+  Some menus, pop-ups or confirmation dialogs may appear small or off-center.
+  Black bars beside 4:3 menus are intentional. Not every screen has been tested.
+  If a menu is unusable, exit and switch back to Classic.
+
+Native requires a 1920×1080 or 2560×1440 primary display and Direct3D 12.
+Allow 550 MB extra for a separate game copy in `.dw-native`. The launcher
+generates the Native executable there from your verified 1.04 installation.
+It leaves the original executable untouched. **Saves are not synchronized**:
+back up both folders. Hold Shift when opening the shortcut to undo Skip launcher.
+
+The installation and compatibility guidance below describes the 0.8 download
+and the Classic path unless noted otherwise.
 
 ## What you'll need
 
@@ -122,7 +150,7 @@ Start with the normal desktop shortcut. Once it works, alternatives are in the
 | `Play Dominion Wars - Native Graphics.cmd` | Lets Windows choose its default graphics route. |
 | `Play Dominion Wars - D3D9On12 Graphics.cmd` | Selects the graphics option used on the tested RX 6800 XT; requires DirectX 12 support. |
 | `Play Dominion Wars - Sharper.cmd` | Experimental sharper image scaling; does not replace textures or assets. |
-| `Play Dominion Wars - Enhanced 3D.cmd` | Tries a higher-resolution 3D image; may cause glitches or run slower. |
+| `Play Dominion Wars - Enhanced 3D.cmd` | **Avoid.** This legacy command bypasses the launcher restriction on the broken 2× preset. |
 | `Play Dominion Wars - Resource-saving.cmd` | Attempts a 60 FPS limit to reduce unnecessary work; not a speed boost. |
 | `Play Dominion Wars - 60 Hz.cmd` | Prefers a supported display refresh rate near 60 Hz, not necessarily exactly 60 Hz. |
 
@@ -138,7 +166,7 @@ save-load checklist, longer sessions and other-GPU testing remain separate check
 Graphics-path choices are remembered by the normal shortcut. Visual presets apply
 to one run and attempt to restore your previous settings afterward. Use only one
 experiment at a time. The alternative graphics path has caused exit crashes on
-the tested AMD system, and visual presets have not received gameplay comparisons;
+the tested AMD system, and the Enhanced 3D preset failed a gameplay test;
 none is a universally better setting.
 
 See [graphics experiments](docs/GRAPHICS.md) and
@@ -507,6 +535,9 @@ You must supply legitimate original media and the required patch.
 - **DDrawCompat 0.7.1:** Narzoul's compatibility wrapper. The bundled license is
   [included here](payload/DDrawCompat-LICENSE.txt);
   [upstream source](https://github.com/narzoul/DDrawCompat).
+- **Native (0.9 source):** a separate DDrawCompat 0.7.1 derivative with
+  adaptive rendering and original UI positioning, under the same BSD Zero
+  Clause license. [Native build details](docs/Launcher-0.9.md).
 - **Optional DDrawCompat focus build:** game-specific revision 3b, separately
   hash-pinned, with its BSD Zero Clause license, source patch and
   [build/provenance record](third_party/DDrawCompat-focus/README.md).

@@ -29,7 +29,7 @@ param(
 Set-StrictMode -Version 3.0
 $ErrorActionPreference = 'Stop'
 
-$script:ProductVersion = '0.8.0-alpha'
+$script:ProductVersion = '0.9.0-alpha'
 Import-Module (Join-Path $PSScriptRoot 'payload\DominionWarsInstall.psm1') -Force
 $script:Exe101Hash = '62EB159F40CE580308130DD223ABF12A1EF9A00C2BD93B76ABEFF1FC1044CB25'
 $script:Exe104Hash = '03C20A3535D0209111FF9F3B90EBA403E059DF2BE7E784D2746ABF1535C1BE6A'
@@ -51,6 +51,12 @@ $script:ManagedNames = @(
     'DDrawCompat-ds9dw.ini',
     'DDrawCompat-LICENSE.txt',
     'Launch-DominionWars.ps1',
+    'Launcher.ps1',
+    'LauncherSettings.ps1',
+    'Launch-Native.ps1',
+    'NativeOriginals.json',
+    'NativeRuntime.ps1',
+    'NativeProvider.zip',
     'Play Dominion Wars.cmd',
     'DominionWarsLauncher.psm1',
     'Play Dominion Wars - Native Graphics.cmd',
@@ -88,7 +94,8 @@ function Assert-GameNotRunning {
     foreach ($process in @(Get-Process -Name ds9dw -ErrorAction SilentlyContinue)) {
         try { $runningRoot = Split-Path -Parent $process.Path }
         catch { throw 'Cannot inspect a running Dominion Wars process. Close the game before modifying an installation.' }
-        if (-not $runningRoot -or (Get-NormalizedPath $runningRoot) -eq $GameRoot) {
+        if (-not $runningRoot -or (Get-NormalizedPath $runningRoot) -eq $GameRoot -or
+            (Get-NormalizedPath $runningRoot) -eq (Join-Path $GameRoot '.dw-native')) {
             throw 'Close Dominion Wars before installing, repairing, or removing compatibility files in this directory.'
         }
     }
@@ -572,7 +579,14 @@ if ($Action -eq 'Discover') {
 }
 $operationSucceeded = $false
 $installerConsoleGuard = $null
+$sessionLock = $null
+$locked = $false
 try {
+if ($Action -ne 'Status' -and !$WhatIfPreference) {
+    $sessionLock=[Threading.Mutex]::new($false,'Local\DominionWarsModernizer.Display')
+    try { $locked=$sessionLock.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked=$true }
+    if (!$locked) { throw 'Close Dominion Wars and its launcher before maintenance.' }
+}
 if ($CompletionMarker -and (Test-Path -LiteralPath $CompletionMarker)) {
     throw 'Completion marker already exists. Refusing to reuse it.'
 }
@@ -707,6 +721,10 @@ switch ($Action) {
         if ($PSCmdlet.ShouldProcess($destinationPath, 'Remove the modernizer and restore replaced files')) {
             Import-Module (Join-Path $script:PayloadRoot 'DominionWarsFocus.psm1') -Force
             $null = Restore-DominionWarsFocusSession -GameRoot $destinationPath -AllowConflicts
+            if ([IO.File]::Exists((Join-Path $destinationPath '.dw-native\.managed-native.json'))) {
+                . (Join-Path $script:PayloadRoot 'NativeRuntime.ps1')
+                Remove-NativeRuntime $destinationPath
+            }
             foreach ($record in $state.ManagedFiles) {
                 $target = Join-Path $destinationPath ([string]$record.Name)
                 $backup = if ($record.BackupName) { Join-Path $paths.Backups ([string]$record.BackupName) } else { $null }
@@ -758,5 +776,9 @@ finally {
             Write-DWInstallEvent "$Action $result. Log retained at $(Get-DWInstallLogPath)"
         }
     }
-    finally { Stop-DWInstallConsoleGuard -Guard $installerConsoleGuard }
+    finally {
+        if ($locked) { $sessionLock.ReleaseMutex() }
+        if ($sessionLock) { $sessionLock.Dispose() }
+        Stop-DWInstallConsoleGuard -Guard $installerConsoleGuard
+    }
 }

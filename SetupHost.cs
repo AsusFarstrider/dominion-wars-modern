@@ -8,7 +8,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Dominion Wars Modernizer Setup")]
 [assembly: AssemblyProduct("Dominion Wars Modernizer")]
-[assembly: AssemblyVersion("0.8.0.0")]
+[assembly: AssemblyVersion("0.9.0.0")]
 internal static class SetupHost {
     [STAThread]
     static int Main(string[] args) {

@@ -44,13 +44,23 @@ public static class DominionWarsFocusInputNative
     public static uint ForegroundPid=123, WindowPid=123, Mask=0xc0;
     public static bool AltDown, WinDown, FailRead;
     public static int CloseCalls;
+    public static int MinimizeCalls;
+    public static bool Iconic;
+    public static string App="Notepad";
+    public static string ForegroundName(uint id) {return App;}
+    public static bool IsIconic(IntPtr h) {return Iconic;}
+    public static bool ShowWindowAsync(IntPtr h,int cmd) {
+        if(h.ToInt64()!=2 || cmd!=7) throw new Exception("Wrong window or command");
+        MinimizeCalls++; return true;
+    }
     public static readonly List<string> Messages=new List<string>();
     public static IntPtr OpenProcess(uint a,bool b,int c) { throw new Exception("Real process open must not occur in the fake fixture"); }
     public static bool ReadProcessMemory(IntPtr h,IntPtr a,byte[] b,UIntPtr s,out UIntPtr n) {
         Array.Copy(BitConverter.GetBytes(Mask),b,4); n=new UIntPtr(4); return !FailRead;
     }
     public static bool CloseHandle(IntPtr h) { CloseCalls++; return true; }
-    public static IntPtr GetForegroundWindow() { return new IntPtr(1); }
+    public static bool NativeFixture;
+    public static IntPtr GetForegroundWindow() { return new IntPtr(NativeFixture && ForegroundPid==123 ? 2 : 1); }
     public static uint GetWindowThreadProcessId(IntPtr h,out uint pid) { pid=h.ToInt64()==1 ? ForegroundPid : WindowPid; return 1; }
     public static short GetAsyncKeyState(int k) { return (short)(((k==0x12||k==0xa4||k==0xa5)?AltDown:WinDown) ? -32768 : 0); }
     public static bool PostMessage(IntPtr h,uint m,IntPtr k,IntPtr f) { Messages.Add(m+":"+k.ToInt64()+":"+f.ToInt64()); return true; }
@@ -61,13 +71,43 @@ if ((Get-FileHash -LiteralPath $gamePath).Hash -ne $gameHash) { throw 'Fixture r
 $fakeProcess=[pscustomobject]@{ Id=123; HasExited=$false; MainWindowHandle=[IntPtr]2 }
 $fakeProcess | Add-Member -MemberType ScriptMethod -Name Refresh -Value { }
 function Session {
-    [pscustomobject]@{ Process=$fakeProcess; GamePath=$gamePath; Handle=[IntPtr]7;
+    [pscustomobject]@{ Process=$fakeProcess; GamePath=$gamePath; Handle=[IntPtr]7; ExpectedImage=$gameHash;
         SeenForeground=$false; LostFocus=$false; StableSamples=0; Disabled=$false }
 }
 function Tick($Session) {
     $messages=@(Update-DominionWarsFocusInputSession $Session)
     if ($Session.Disabled -and $messages.Count) { throw ($messages -join '; ') }
 }
+$native=Session
+[DominionWarsFocusInputNative]::NativeFixture=$true
+$native | Add-Member NoteProperty NativeWindow @{Window=[IntPtr]::Zero; Loss=$null; Requested=$false; Confirmed=$false}
+Tick $native
+[DominionWarsFocusInputNative]::ForegroundPid=999
+Tick $native
+Assert (!$native.NativeWindow.Requested) 'Brief focus loss leaves Native visible'
+$native.NativeWindow.Loss=[pscustomobject]@{ElapsedMilliseconds=500}
+foreach($app in 'ScreenClippingHost','SnippingTool','ScreenSketch'){
+    [DominionWarsFocusInputNative]::App=$app
+    Tick $native
+}
+[DominionWarsFocusInputNative]::App='Notepad'
+[DominionWarsFocusInputNative]::AltDown=$true
+Tick $native
+[DominionWarsFocusInputNative]::AltDown=$false
+[DominionWarsFocusInputNative]::WindowPid=765
+Tick $native
+Assert ([DominionWarsFocusInputNative]::MinimizeCalls -eq 0) 'Capture, Alt held and stale window excluded'
+[DominionWarsFocusInputNative]::WindowPid=123
+Tick $native
+Tick $native
+[DominionWarsFocusInputNative]::Iconic=$true
+Tick $native
+Assert ($native.NativeWindow.Confirmed -and [DominionWarsFocusInputNative]::MinimizeCalls -eq 1) 'Native minimizes once and confirms'
+[DominionWarsFocusInputNative]::Iconic=$false
+[DominionWarsFocusInputNative]::ForegroundPid=123
+Tick $native
+Assert (!$native.NativeWindow.Requested -and !$native.NativeWindow.Loss) 'Return rearms Native minimization'
+[DominionWarsFocusInputNative]::NativeFixture=$false
 $session=Session
 Tick $session
 Assert ([DominionWarsFocusInputNative]::Messages.Count -eq 0) 'Actual polling implementation sends nothing at initial focus'

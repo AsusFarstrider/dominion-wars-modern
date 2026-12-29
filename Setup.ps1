@@ -21,7 +21,7 @@ $wizard = @{
     LoadedFolder=''; MessageIndex=0; Success=$false
 }
 $form = [Form]::new()
-$form.Text = 'Dominion Wars Modernizer Setup - 0.8.0 alpha'
+$form.Text = 'Dominion Wars Modernizer Setup - 0.9.0 alpha'
 $form.Font = [SystemFonts]::MessageBoxFont
 $form.ClientSize = [Size]::new(600,460)
 $form.StartPosition = 'CenterScreen'

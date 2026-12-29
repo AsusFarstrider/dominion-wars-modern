@@ -1,3 +1,10 @@
+# 0.9.0-alpha development source
+
+- Launcher V2 adds mode selection, preferences, diagnostics and Shift to bypass automatic play.
+- Classic remains the default. Experimental Native supports 1080p and 1440p with a separate game copy and saves. Menu positioning is still being tested.
+- Enhanced is disabled after ghost cursors and an Alt+Tab failure. Previously saved Enhanced settings reopen the launcher on Classic.
+- This source update does not replace the published 0.8 installer.
+
 # 0.7.0-alpha prerelease
 
 - Normal launches now automatically select the existing exact focus wrapper for

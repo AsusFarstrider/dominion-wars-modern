@@ -22,7 +22,7 @@ function Register-DWSetup([string]$GameRoot,[string]$Source) {
     $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey((Get-DWSetupKey $GameRoot))
     try {
         $key.SetValue('DisplayName','Dominion Wars Modernizer')
-        $key.SetValue('DisplayVersion','0.8.0-alpha')
+        $key.SetValue('DisplayVersion','0.9.0-alpha')
         $key.SetValue('InstallLocation',$GameRoot)
         $key.SetValue('DisplayIcon','"'+$cache+'",0')
         $key.SetValue('UninstallString','"'+$cache+'" /remove')

@@ -16,7 +16,7 @@ foreach ($name in @('binkw32.dll','rs\Bolts\ds9blt.blt','rs\Bolts\ds9dat.blt',
 $modernizer = Join-Path $root 'DominionWarsModernizer.ps1'
 & $modernizer Install -SourcePath $fixture -Destination $fixture -NoDesktopShortcut
 $state = Get-Content -LiteralPath (Join-Path $fixture '.dw-modernizer\state.json') -Raw | ConvertFrom-Json
-if ($state.ManagedFiles.Count -ne 21) { throw 'Expected all twenty-one managed files.' }
+if ($state.ManagedFiles.Count -ne 27) { throw 'Expected all 27 managed files.' }
 foreach ($record in $state.ManagedFiles) {
     if ((Get-FileHash -LiteralPath (Join-Path $fixture $record.Name)).Hash -ne $record.InstalledHash) { throw "Install mismatch: $($record.Name)" }
 }
@@ -76,7 +76,7 @@ foreach ($record in $state.ManagedFiles) {
 }
 if (-not (Test-Path -LiteralPath (Join-Path $fixture 'ds9dw.exe')) -or
     -not (Test-Path -LiteralPath (Join-Path $fixture '.dw-launcher\launcher.log'))) { throw 'Game or diagnostics were removed.' }
-Write-Host 'PASS: twenty-one-file install, repair, and removal; game and diagnostics preserved.'
+Write-Host 'PASS: managed install, repair, and removal; game and diagnostics preserved.'
 # Exercise the documented preservation rule for an explicitly changed backend.
 & $modernizer Install -SourcePath $fixture -Destination $fixture -NoDesktopShortcut
 Import-Module (Join-Path $root 'payload\DominionWarsLauncher.psm1') -Force
