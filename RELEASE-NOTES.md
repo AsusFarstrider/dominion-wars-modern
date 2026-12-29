@@ -4,7 +4,9 @@
 - Classic is the default and most stable way to play. It includes the 0.8 compatibility fixes.
 - Experimental Native supports 1920×1080 and 2560×1440 with Direct3D 12. Allow 550 MB for a separate game copy. Saves are not synchronized. Some menus and dialogs may be off-center or small.
 - Enhanced is disabled after ghost cursors and an Alt+Tab failure. Previously saved Enhanced settings reopen the launcher on Classic.
-- Download DominionWarsSetup.exe. To upgrade from 0.8, back up saves, close the game, select your existing game folder in the new installer and choose Repair. No earlier Modernizer version is required for a fresh install.
+- Download DominionWarsModernizer-0.9.0-alpha.msi. Close the game, back up saves and click Install. Select your existing 1.04 game folder or install from original North American media and the official 1.04 patch. No earlier Modernizer version is required.
+- The MSI replaces the withdrawn EXE. Install, Repair and Remove now manage the game fixes and setup tools together. Remove keeps the original game and saves.
+- The desktop shortcut opens the launcher without a console. Setup extracts 12 scenes and the title locally from your game. Allow a few minutes on first install.
 
 # 0.7.0-alpha prerelease
 

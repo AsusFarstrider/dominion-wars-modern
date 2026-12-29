@@ -12,13 +12,13 @@ Save or Play remembers options. Hold Shift until the launcher appears to overrid
 
 Removal retains saves and changed files. Missing managed Native files are rebuilt on the next Native start. Changed Native files block that mode; keep a backup and use Classic. Do not delete the Native folder to troubleshoot.
 
-## V2 artwork review (private only)
+## V2 launcher artwork
 
 The first launch uses #053. For private review, pass -BackgroundId 24 (for example) to Launcher.ps1 to select .dw-background-024.png. Numbered images use LayoutFor in Launcher.ps1 for title origin, crop zoom and alignment, local shading and title scale. Missing candidates fall back to #053 and its layout. The title, subtitle and rules move together; the console stays fixed.
 
 The launcher looks beside its script for optional .dw-background.png and .dw-title.png. They are independent. In the development copy only, .dw-hero.png is an alternate backdrop and .dw-title.bmp is the 800x600 original card (the launcher draws only the wordmark). A missing image falls back to a dark background or typeset title. Optional .dw-heading.ttf is loaded privately. No artwork or fonts are fetched at startup or included in the package.
 
-Review sources: IntroDS9.bik (800x364, 30000/1001 fps; review sample N uses zero-based frame 60*N-30), ds9blt.blt group 001 image 003 palette 002, CD Setup.bmp, Stilkdog's SteamGridDB hero for game 25598 and Barlow Condensed Bold (OFL). No automatic extraction or background rotation in this build. Keep separate from release pending review.
+The MSI builds the local cache in `.dw-modernizer/intro` using the original IntroDS9.bik, binkw32.dll and ds9blt.blt group 001 image 003 palette 002. The launcher rotates among the 12 scenes after #053 without repeating the previous scene. Repair reuses a complete cache. No background or title files are distributed.
 
 ## Native playtest (isolated 0.9.0-alpha, 2560x1440)
 

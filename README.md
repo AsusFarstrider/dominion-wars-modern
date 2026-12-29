@@ -5,7 +5,7 @@ The Modernizer sets up your own copy of the game, applies compatibility fixes an
 lets you choose between the original presentation and experimental widescreen play.
 Both use the original artwork, cinematics and game data.
 
-**[Download DominionWarsSetup.exe (0.9.0-alpha)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha/DominionWarsSetup.exe)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha)
+**[Download the 0.9.0-alpha Windows installer (.msi)](https://github.com/AsusFarstrider/dominion-wars-modern/releases/download/v0.9.0-alpha-msi/DominionWarsModernizer-0.9.0-alpha.msi)** · [Release notes and checksum](https://github.com/AsusFarstrider/dominion-wars-modern/releases/tag/v0.9.0-alpha-msi)
 
 **Start with Classic.** It's the default and the most stable way to play.
 Version 0.9 includes the compatibility fixes from 0.8 and the new graphical launcher.
@@ -21,20 +21,22 @@ You don't need an earlier release, Git, or the source code ZIP.
 
 ## How to install
 
-Use a **64-bit Windows 10 or 11 PC**. Download **DominionWarsSetup.exe** above
-and follow the instructions for your installation below. Setup runs Windows
+Use a **64-bit Windows 10 or 11 PC**. Download **DominionWarsModernizer-0.9.0-alpha.msi**
+above. Keep the MSI for repair or removal. Setup runs Windows
 PowerShell for you. The default game folder is `%LOCALAPPDATA%\Dominion Wars`.
 To open it after setup, press **Win+R**, paste the path and press **Enter**.
 
-### Upgrading from 0.8
+### Already using an older Modernizer?
 
 Close the game and launcher, [back up your saves](#saved-games), then run the
-**new** installer. Select your existing game folder, click **Next** and choose
-**Repair**. Keep using your desktop shortcut. You don't need to uninstall first.
+MSI and click **Install**. Select your existing game folder, click **Next** and
+review the repair. Use the MSI for maintenance going forward, not an older EXE.
+This is a replacement for the withdrawn EXE installer, not an update to the game itself.
 
 ### Already have the original game installed?
 
-If you have a complete, unmodified North American **1.04** installation, select
+If you have a complete, unmodified North American **1.04** installation, run
+the MSI, click **Install** and select
 the folder containing the original `ds9dw.exe`. Setup verifies the game before
 adding the Modernizer. You can skip the disc and patch steps for installation.
 If you're on 1.01, apply the official update first or install from disc into a new folder.
@@ -46,14 +48,14 @@ the **official North American 1.04 patch**.
 The game and patch are not included.
 
 1. On [TrekCore's downloads page](https://gaming.trekcore.com/dominionwars/downloads.html),
-   choose **Official Patch (v1.01 to v1.04)**. Put `ds9dw1to4.exe` beside
-   `DominionWarsSetup.exe`. The incremental, European, German and missions
+   choose **Official Patch (v1.01 to v1.04)**. Leave `ds9dw1to4.exe` in
+   **Downloads** or select it with **Browse**. The incremental, European, German and missions
    patches are different files.
 2. Insert the CD or mount your image. Close the original installer if it opens.
    Check File Explorer: the disc should appear as a **CD/DVD drive**. Any drive
    letter works. An ISO or a BIN/CUE pair works with a suitable mounting tool;
    Setup can't open an image file directly.
-3. Run **DominionWarsSetup.exe**. Keep the suggested location or enter a new
+3. Double-click the MSI and click **Install**. Keep the suggested location or enter a new
    folder on a local drive. Click **Next**.
 4. Confirm the drive and patch. Click **Rescan** if you just mounted the disc
    or **Browse** to locate the patch. Review the desktop shortcut option and
@@ -107,8 +109,10 @@ in that mode. **Enhancement** is disabled in both modes.
 - **Diagnostics** checks the selected mode without starting the game.
   **About** shows the version and links to the project.
 
-If the launcher opens with a plain background and text title, that's normal
-for 0.9.0-alpha. The installer doesn't bundle the cinematic launcher artwork.
+Setup prepares 12 backgrounds from your opening movie and reads the original
+title from the game files. This took about 85 seconds on our test PC. The first
+launch shows scene #053, then the launcher rotates scenes. If extraction fails,
+you can still play with a plain background and text title.
 
 ## Saved games
 
@@ -146,19 +150,18 @@ Native widescreen was added.
 ## Repair or remove the Modernizer
 
 Close the game and launcher, back up your saves and any custom settings, then
-run **DominionWarsSetup.exe**. Select the original game folder, not
-`.dw-native`, and click **Next**.
+open the same **MSI** again. Choose one action:
 
 - **Repair** reinstalls the Modernizer files and keeps launcher preferences.
   It replaces custom edits to managed compatibility files. It can't restore
   missing original game data or damaged saves.
-- **Remove Modernizer** removes managed files, including unchanged Native
+- **Remove** removes managed files, including unchanged Native
   runtime files and the unmodified desktop shortcut. It restores backed-up
   originals where available. **Your original game and saves stay on disk.**
   Modified files, logs and preferences may remain.
 
 You can also start removal from **Windows Settings → Apps → Dominion Wars
-Modernizer → Uninstall** after an EXE installation. Keep the game's
+Modernizer → Uninstall** after an MSI installation. Keep the game's
 `.dw-modernizer` folder intact until removal is complete.
 
 ## Troubleshooting
@@ -212,7 +215,7 @@ your preferred resolution in **Windows Settings → System → Display**.
 ### Windows shows a security warning
 
 The installer, scripts and legacy helper are unsigned and may trigger SmartScreen or
-antivirus warnings. Check that you obtained the EXE from this repository's
+antivirus warnings. Check that you obtained the MSI from this repository's
 release page and retain the exact warning. Do not turn off antivirus or Windows
 security protections to continue blindly; stop and report anything you cannot
 verify.
@@ -388,7 +391,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Launch-DominionWars.ps
 - [New-system testing guide](docs/NEW-SYSTEM-TESTING.md)
 - [Broader-hardware work and developer checks](docs/PORTABILITY.md)
 - [Release notes](RELEASE-NOTES.md)
-- [Package manifest](MANIFEST.json) · [0.8 launcher contract and EXE build](docs/LAUNCHER.md)
+- [Source manifest](MANIFEST.json) · [MSI build script](Build-Msi.ps1) (run with PowerShell 7 on Windows: `pwsh -NoProfile -File .\Build-Msi.ps1`)
 
 The accepted NA 1.04 executable SHA-256 is:
 
@@ -418,4 +421,5 @@ You must supply legitimate original media and the required patch.
 - **Jiri Dvorak's historical wrapper/source:** research provenance for the broken
   texture path and POW2 workaround. That wrapper binary, source and game code
   are not shipped in this project.
+- **BOLT archive format:** the title reader uses format research informed by [heinermann/BOLTextract](https://github.com/heinermann/BOLTextract). The movie decoder comes from your own game installation.
 - **Modernizer source:** [MIT License](LICENSE.txt).

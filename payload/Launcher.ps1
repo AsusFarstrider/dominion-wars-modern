@@ -30,7 +30,10 @@ public class FleetWindow : Form {
     Bitmap hero,title;
     static Bitmap LoadArt(string root,string name) {
         try { using(var source=Image.FromFile(Path.Combine(root,name))) return new Bitmap(source); }
-        catch { return null; }
+        catch {
+            try { using(var source=Image.FromFile(Path.Combine(root,".dw-modernizer","intro",name))) return new Bitmap(source); }
+            catch { return null; }
+        }
     }
     // Title origin in the 1000x626 design grid; alignment is the fraction of
     // excess image cropped from the left/top. Shade is peak black opacity.
@@ -179,6 +182,19 @@ public class FleetWindow : Form {
     }
 }
 '@
+if(!$PSBoundParameters.ContainsKey('BackgroundId') -and ($forceShow -or !$prefs.SkipLauncher)){
+    $intro=Join-Path $gameRoot '.dw-modernizer\intro'
+    if([IO.File]::Exists((Join-Path $intro '.dw-background-053.png'))){
+        $marker=Join-Path $intro 'previous.txt'
+        try {
+            if([IO.File]::Exists($marker)){
+                $last=[IO.File]::ReadAllText($marker)
+                $BackgroundId=2,24,25,32,36,43,53,55,82,88,90,93 | Where-Object { "$_" -ne $last } | Get-Random
+            }
+            [IO.File]::WriteAllText($marker,[string]$BackgroundId)
+        } catch { $BackgroundId=53 }
+    }
+}
 $form=[FleetWindow]::new($gameRoot,$BackgroundId)
 $form.Text='Dominion Wars Modernizer'
 $form.StartPosition='CenterScreen'

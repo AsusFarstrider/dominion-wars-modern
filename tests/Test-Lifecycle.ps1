@@ -91,3 +91,28 @@ $retainedHash = (Get-FileHash -LiteralPath $installedProfile).Hash
 & $modernizer Uninstall -Destination $fixture
 if ((Get-FileHash -LiteralPath $installedProfile).Hash -ne $retainedHash) { throw 'Original compatibility file backup was not restored.' }
 Write-Host "PASS: backend-modified profile preserved; pre-existing profile restored. Fixture: $fixture"
+& $modernizer Install -SourcePath $fixture -Destination $fixture -NoDesktopShortcut
+$backup = Join-Path $fixture '.dw-modernizer\backups\DDrawCompat-ds9dw.ini.original'
+$unknown = Join-Path $fixture '.dw-modernizer\player-notes.txt'
+[IO.File]::WriteAllText($unknown,'keep')
+[IO.File]::Move($backup,$backup+'.held')
+try {
+    try { & $modernizer Uninstall -Destination $fixture; throw 'Missing backup accepted' }
+    catch { if ($_.Exception.Message -notmatch 'Missing or redirected original backup') { throw } }
+    if (!(Test-Path (Join-Path $fixture 'ddraw.dll'))) { throw 'Removal began before preflight' }
+} finally { [IO.File]::Move($backup+'.held',$backup) }
+[IO.File]::WriteAllText($installedProfile,'player edit')
+& $modernizer Uninstall -Destination $fixture
+$preserved = @(Get-ChildItem $fixture -Filter 'DDrawCompat-ds9dw.ini.user-*')
+if ($preserved.Count -ne 1 -or [IO.File]::ReadAllText($preserved[0].FullName) -ne 'player edit' -or
+    (Get-FileHash $installedProfile).Hash -ne $retainedHash -or [IO.File]::ReadAllText($unknown) -ne 'keep') {
+    throw 'Uninstall lost player changes or original file'
+}
+Write-Host 'PASS: missing backup stops removal; modified, original and unrelated files survive'
+& $modernizer Install -SourcePath $fixture -Destination $fixture -NoDesktopShortcut
+[IO.File]::WriteAllText($installedProfile,'before repair')
+& $modernizer Repair -Destination $fixture -NoDesktopShortcut
+$copies = @(Get-ChildItem $fixture -Filter 'DDrawCompat-ds9dw.ini.user-*' | Where-Object { [IO.File]::ReadAllText($_.FullName) -eq 'before repair' })
+if ($copies.Count -ne 1) { throw 'Repair discarded user edits' }
+& $modernizer Uninstall -Destination $fixture
+Write-Host 'PASS: repair preserved the modified file separately'

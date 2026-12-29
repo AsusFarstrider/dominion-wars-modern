@@ -34,8 +34,8 @@
     },
     {
       "path": "docs/Launcher-0.9.md",
-      "size": 4368,
-      "sha256": "2735394D740892F34BB3E3262BFF79C81CA1FF03FA77DDF745CF84483941A0D5"
+      "size": 4331,
+      "sha256": "D82EE21F942F213964AB7B471CFABB7F454405E92ED31EFB756F5D9C9A5BA920"
     },
     {
       "path": "docs/LAUNCHER.md",
@@ -74,8 +74,8 @@
     },
     {
       "path": "DominionWarsModernizer.ps1",
-      "size": 35782,
-      "sha256": "D08909A4BDCCE90219268D1053311247AE578DDBE858F888E5345F9C727BDB3F"
+      "size": 45485,
+      "sha256": "B0AB69E4662D3F1DEB44C9AEBB7286F4795408C4F63D6B1263C344FE6AA44FF1"
     },
     {
       "path": "Install Dominion Wars.cmd",
@@ -139,8 +139,8 @@
     },
     {
       "path": "payload/Launcher.ps1",
-      "size": 20121,
-      "sha256": "6C55A148D799960AB997B4A72B77D9BBD05C45C0B7A333A94CB23FF76BDA5890"
+      "size": 20901,
+      "sha256": "F3D3EBA8798E7D60A802143BEC2F627D2C7D24E79BA9F728A3B1B0DE3F6BEC6A"
     },
     {
       "path": "payload/LauncherSettings.ps1",
@@ -204,8 +204,8 @@
     },
     {
       "path": "payload/Play Dominion Wars.cmd",
-      "size": 406,
-      "sha256": "76402C882FA0ECEE76133FCDD621E11B7B07C60A99FF74310CA77F404E473553"
+      "size": 488,
+      "sha256": "3B7AE34B570E0A6370C21B71BBAEBDCE092C63673712B80BA738C14F2AA0684F"
     },
     {
       "path": "payload/Recover Dominion Wars Desktop.cmd",
@@ -239,13 +239,13 @@
     },
     {
       "path": "README.md",
-      "size": 21822,
-      "sha256": "8BD7874A1C0C09926B591494E715BB55F1DA579FCE7A1CDBE2FBC272CC65DAA8"
+      "size": 22352,
+      "sha256": "CA70BD914D28B7E44EB380445D721FA7E88DB0BF9A6FEEA639AA591176AA5318"
     },
     {
       "path": "RELEASE-NOTES.md",
-      "size": 9110,
-      "sha256": "83D5EE3F323DE092488FA3F9FC9CCD8BC003C3118D93DF35BA01BD8148DA7F5E"
+      "size": 9465,
+      "sha256": "9C8FFBFDB9B7A284FE7C2E703E8934E6F4FFAE63873C562BD8E22ECB90D54DA5"
     },
     {
       "path": "Remove Dominion Wars Modernizer.cmd",
@@ -259,18 +259,18 @@
     },
     {
       "path": "Setup.ps1",
-      "size": 21995,
-      "sha256": "500C8E3B438BD91BB585F27ED50F0732601F629F3B9D5FFA1A25BC90521BA881"
+      "size": 26011,
+      "sha256": "4DC0AA2C7EE5B3C5392CB630320006902C1FFCE324929BDDDDDFD78F07C248BD"
     },
     {
       "path": "SetupHost.cs",
-      "size": 4174,
-      "sha256": "2C593E4B0CEB3A9245F90E1FAF1486BEE5457CB06C273E566534A5DCFA9427C3"
+      "size": 4455,
+      "sha256": "3E86119759335CD28CA1A70601795E7915266BD296C4C5C972A2CB2E4C7B19B7"
     },
     {
       "path": "SetupRegistration.ps1",
-      "size": 1998,
-      "sha256": "AAA96F7827D9A92152901CDE61DE4EADF706BF1CD2B43D23D1952A5FE4D4DC87"
+      "size": 4307,
+      "sha256": "D4432FD0EE767475A7F391F5EC68A19A3D23A428C8E04EF6C9CDC2DE0941BAC7"
     },
     {
       "path": "TESTING.md",
@@ -329,8 +329,8 @@
     },
     {
       "path": "tests/Test-Lifecycle.ps1",
-      "size": 6832,
-      "sha256": "DE98F9D706AB5BB977B52ECA4EF51A3AFC33F9F576A71D8325498A05507360E8"
+      "size": 8577,
+      "sha256": "3891778B5863C241CA58002B7EFD4834860F2E6C03E91EFC2887147E88A6C1D1"
     },
     {
       "path": "tests/Test-MinimalModuleEnvironment.ps1",
@@ -359,8 +359,38 @@
     },
     {
       "path": "tests/Test-Setup.ps1",
-      "size": 4166,
-      "sha256": "6B0121097F5C1EF8531EBB0E611A8DF4611F1552830A2A0C180DA5F40D05EB05"
+      "size": 4214,
+      "sha256": "421A2E1ECD46E182D11F6EBF9ACD659AC6CD42A3AFF02109DB8B0559F3CE36A9"
+    },
+    {
+      "path": "tests/Test-RegistrationFailure.ps1",
+      "size": 3756,
+      "sha256": "C04E0A1D9916CBDE22B5C2547176639ADF415CD6EFDEA08218376E2400DA2792"
+    },
+    {
+      "path": "tests/Test-RegistrationRollback.ps1",
+      "size": 1626,
+      "sha256": "F26356B332C1D9E7B74BA89A5FD8A6717FA659543764D34A11465E5EE7D9DC0F"
+    },
+    {
+      "path": "Artwork.cs",
+      "size": 4784,
+      "sha256": "69DF09ADE1AB065D0D49EC4CF8CBA7BD46EDCA78E341CCF608789F82258828B0"
+    },
+    {
+      "path": "Build-Msi.ps1",
+      "size": 9516,
+      "sha256": "16976310D1B186746ABEEB8B9A5F46D5ACE7109084D2DBB433BA2977E17FF231"
+    },
+    {
+      "path": "MsiWizard.ps1",
+      "size": 5774,
+      "sha256": "2DE67BCE485D477B967FDF0899B9DD04771CF6D0CE5716839E0B96FA51B3443D"
+    },
+    {
+      "path": "WindowHost.cs",
+      "size": 1495,
+      "sha256": "844681D385B4BF64BB19EF03DDA7CAEF92C1CF41123279ED4378671882FFD2C7"
     },
     {
       "path": "tests/Test-Shortcuts.ps1",

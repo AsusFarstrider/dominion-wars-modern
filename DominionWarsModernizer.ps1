@@ -1,7 +1,7 @@
 [CmdletBinding(SupportsShouldProcess = $true)]
 param(
     [Parameter(Mandatory = $true, Position = 0)]
-    [ValidateSet('Status', 'Discover', 'CheckPatch', 'Install', 'Repair', 'Uninstall')]
+    [ValidateSet('Status', 'Discover', 'CheckPatch', 'CheckMedia', 'Install', 'Repair', 'Uninstall')]
     [string]$Action,
 
     [string]$SourcePath,
@@ -19,6 +19,7 @@ param(
     # Internal handshake with the .cmd entry point: process exit code alone is
     # insufficient evidence of success after console interruption.
     [string]$CompletionMarker,
+    [string]$MaintenanceSetup,
     [Threading.CancellationToken]$CancellationToken = [Threading.CancellationToken]::None,
 
     [switch]$NonInteractive,
@@ -44,6 +45,7 @@ $script:CabHashes = [ordered]@{
 }
 $script:PayloadRoot = Join-Path $PSScriptRoot 'payload'
 $script:ManagedNames = @(
+    'WindowHost.exe',
     'ddraw.dll',
     'DDrawCompat-Focus.dll',
     'DominionWarsFocus.psm1',
@@ -72,6 +74,9 @@ $script:ManagedNames = @(
     'Play Dominion Wars - Enhanced 3D.cmd',
     'Play Dominion Wars - Resource-saving.cmd'
 )
+
+$script:HasHost = [IO.File]::Exists((Join-Path $script:PayloadRoot 'WindowHost.exe'))
+if (!$script:HasHost) { $script:ManagedNames = @($script:ManagedNames | Where-Object {$_ -ne 'WindowHost.exe'}) }
 
 function Get-NormalizedPath {
     param([Parameter(Mandatory = $true)][string]$Path)
@@ -117,18 +122,21 @@ function Get-GameVersion {
     }
 }
 
+$script:DiscResources = @(
+    'rs\Bolts\ds9blt.blt',
+    'rs\Bolts\ds9dat.blt',
+    'rs\Bolts\ds9media.blt',
+    'rs\Video\IntroDS9.bik'
+)
+
 function Assert-CompleteGameTree {
     param([Parameter(Mandatory = $true)][string]$GameRoot)
 
     $required = @(
         'ds9dw.exe',
         'binkw32.dll',
-        'rs\Bolts\ds9blt.blt',
-        'rs\Bolts\ds9dat.blt',
-        'rs\Bolts\ds9media.blt',
-        'rs\Missions\shipcapt.mis',
-        'rs\Video\IntroDS9.bik'
-    )
+        'rs\Missions\shipcapt.mis'
+    ) + $script:DiscResources
     $missing = @($required | Where-Object {
         -not (Test-Path -LiteralPath (Join-Path $GameRoot $_) -PathType Leaf)
     })
@@ -153,18 +161,33 @@ function Assert-FileHash {
     }
 }
 
+function Assert-RetailMedia {
+    param([Parameter(Mandatory=$true)][string]$MediaRoot, [switch]$Quick)
+
+    # During discovery and review, read only the small header and file metadata.
+    foreach ($entry in $script:CabHashes.GetEnumerator()) {
+        $file = [IO.Path]::Combine($MediaRoot, $entry.Key)
+        if ($Quick -and $entry.Key -ne 'data1.hdr') {
+            if (-not [IO.File]::Exists($file)) { throw "Missing retail disc file: $file" }
+        } else {
+            Assert-FileHash -Path $file -Expected $entry.Value -Description "retail disc $($entry.Key)" -ReportProgress:(-not $Quick)
+        }
+    }
+    foreach ($name in $script:DiscResources) {
+        if (-not [IO.File]::Exists([IO.Path]::Combine($MediaRoot, $name))) {
+            throw "Missing retail disc resource: $name"
+        }
+    }
+}
+
 function Find-RetailMedia {
     foreach ($drive in [System.IO.DriveInfo]::GetDrives()) {
         try {
-            if (-not $drive.IsReady) { continue }
             if ($drive.DriveType -ne [System.IO.DriveType]::CDRom) { continue }
+            if (-not $drive.IsReady) { continue }
             $root = $drive.RootDirectory.FullName
-            if ((Test-Path -LiteralPath (Join-Path $root 'data1.hdr') -PathType Leaf) -and
-                (Test-Path -LiteralPath (Join-Path $root 'data1.cab') -PathType Leaf) -and
-                (Test-Path -LiteralPath (Join-Path $root 'data2.cab') -PathType Leaf) -and
-                (Test-Path -LiteralPath (Join-Path $root 'rs') -PathType Container)) {
-                return $root
-            }
+            Assert-RetailMedia $root -Quick
+            return $root
         }
         catch { continue }
     }
@@ -287,15 +310,9 @@ function New-GameTreeFromMedia {
     if (Test-Path -LiteralPath $Target) {
         throw "Destination already exists: '$Target'."
     }
-    foreach ($entry in $script:CabHashes.GetEnumerator()) {
-        Assert-FileHash -Path (Join-Path $MediaRoot $entry.Key) -Expected $entry.Value `
-            -Description "retail disc $($entry.Key)" -ReportProgress
-    }
+    Assert-RetailMedia $MediaRoot
     if (-not (Test-Path -LiteralPath $Extractor -PathType Leaf)) {
         throw "InstallShield 6 cabinet extractor was not found: '$Extractor'."
-    }
-    if (-not (Test-Path -LiteralPath (Join-Path $MediaRoot 'rs') -PathType Container)) {
-        throw "The retail disc data directory was not found under '$MediaRoot'."
     }
 
     $parent = Split-Path -Parent $Target
@@ -367,6 +384,48 @@ function Read-State {
     return Get-Content -LiteralPath $paths.Manifest -Raw | ConvertFrom-Json
 }
 
+function Assert-MaintenanceState([string]$GameRoot,$State) {
+    $paths = Get-StatePaths $GameRoot
+    if ($State.Destination -ne $GameRoot -or $State.SchemaVersion -ne 1) { throw 'Installation record does not match this folder.' }
+    $seen = @{}
+    $required = @()
+    foreach ($record in $State.ManagedFiles) {
+        $name = [string]$record.Name
+        if ($name -notin $script:ManagedNames -or $seen.ContainsKey($name) -or $record.InstalledHash -notmatch '^[a-f0-9]{64}$') {
+            throw "Unexpected managed file record: $name"
+        }
+        $seen[$name] = $true
+        $target = Join-Path $GameRoot $name
+        if ((Test-Path -LiteralPath $target) -and ((Get-Item -LiteralPath $target -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unexpected redirection at $target"
+        }
+        if ($record.BackupName) {
+            if ($record.BackupName -ne "$name.original") { throw "Unexpected backup for $name" }
+            $required += $record.BackupName
+        }
+    }
+    if ($State.DesktopShortcut -and $State.DesktopShortcut -ne (Join-Path ([Environment]::GetFolderPath('Desktop')) 'Dominion Wars.lnk')) {
+        throw 'The recorded shortcut is not on the current desktop. Check the original installation account and desktop location.'
+    }
+    if ($State.PSObject.Properties['DesktopShortcutBackupName'] -and $State.DesktopShortcutBackupName) {
+        if (!$State.DesktopShortcut) { throw 'No shortcut destination for recorded backup.' }
+        if ($State.DesktopShortcutBackupName -ne 'DesktopShortcut.original.lnk') { throw 'Unexpected shortcut backup.' }
+        $required += $State.DesktopShortcutBackupName
+    }
+    foreach ($path in @($paths.Root,$paths.Backups,$paths.Manifest)) {
+        if ((Test-Path -LiteralPath $path) -and ((Get-Item -LiteralPath $path -Force).Attributes -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Unexpected redirection at $path"
+        }
+    }
+    foreach ($name in $required) {
+        $backup = Join-Path $paths.Backups $name
+        if (![IO.File]::Exists($backup) -or ([IO.File]::GetAttributes($backup) -band [IO.FileAttributes]::ReparsePoint)) {
+            throw "Missing or redirected original backup: $backup. Maintenance stopped."
+        }
+        $null = Get-Sha256 $backup
+    }
+}
+
 function Write-State {
     param(
         [Parameter(Mandatory = $true)][string]$GameRoot,
@@ -405,8 +464,62 @@ function Copy-GameTreeTransactional {
     }
 }
 
+function Update-IntroArtwork([string]$GameRoot,[switch]$Remove) {
+    $tool=Join-Path $PSScriptRoot 'Artwork.exe'
+    $root=(Get-StatePaths $GameRoot).Root
+    $cache=Join-Path $root 'intro'
+    $names=@('.dw-title.png') + @(2,24,25,32,36,43,53,55,82,88,90,93 | ForEach-Object { '.dw-background-{0:000}.png' -f $_ })
+    try {
+        if(Test-Path -LiteralPath $cache){
+            if([IO.File]::GetAttributes($cache) -band [IO.FileAttributes]::ReparsePoint){return}
+            if(![IO.File]::Exists((Join-Path $cache 'generated.json'))){return}
+            $known=Get-Content -LiteralPath (Join-Path $cache 'generated.json') -Raw | ConvertFrom-Json
+            $complete=$true
+            foreach($name in $names){
+                $file=Join-Path $cache $name
+                if(![IO.File]::Exists($file)){ $complete=$false; continue }
+                if((Get-Sha256 $file) -ne $known.$name){continue}
+                if($Remove){[IO.File]::Delete($file)}
+            }
+            if($Remove){
+                foreach($name in 'generated.json','previous.txt'){[IO.File]::Delete((Join-Path $cache $name))}
+                [IO.Directory]::Delete($cache,$false)
+                return
+            }
+            if($complete){return}
+        }
+        if($Remove -or ![IO.File]::Exists($tool)){return}
+        $stage=Join-Path $root ('intro-'+[guid]::NewGuid().ToString('N'))
+        $null=[IO.Directory]::CreateDirectory($stage)
+        Write-DWInstallEvent 'Preparing launcher artwork from the opening movie. This may take a few minutes.'
+        $proc=Start-Process -FilePath $tool -WorkingDirectory $PSScriptRoot -ArgumentList ('"'+$GameRoot+'" "'+$stage+'"') -WindowStyle Hidden -PassThru
+        while(!$proc.WaitForExit(5000)){
+            $count=[IO.Directory]::GetFiles($stage,'.dw-background-*.png').Length
+            Write-DWInstallEvent "Preparing launcher artwork: $count of 12 scenes."
+        }
+        if($proc.ExitCode){throw 'Could not decode the original movie or title.'}
+        $hashes=@{}
+        foreach($name in $names){ $hashes[$name]=Get-Sha256 (Join-Path $stage $name) }
+        [IO.File]::WriteAllText((Join-Path $stage 'generated.json'),($hashes | ConvertTo-Json))
+        if([IO.Directory]::Exists($cache)){
+            foreach($name in $names){
+                $file=Join-Path $cache $name
+                if(![IO.File]::Exists($file)){[IO.File]::Move((Join-Path $stage $name),$file)}
+            }
+        }else{ [IO.Directory]::Move($stage,$cache) }
+    }catch{Write-DWInstallEvent "Optional artwork: $($_.Exception.Message)"}
+    finally{
+        if((Get-Variable stage -Scope Local -ErrorAction SilentlyContinue) -and [IO.Directory]::Exists($stage)){
+            foreach($name in ($names+'generated.json')){[IO.File]::Delete((Join-Path $stage $name))}
+            [IO.Directory]::Delete($stage,$false)
+        }
+    }
+}
+
 function Install-ManagedFiles {
     param([Parameter(Mandatory = $true)][string]$GameRoot)
+    $oldState = Read-State $GameRoot
+    if ($oldState) { Assert-MaintenanceState $GameRoot $oldState }
 
     # Preflight the entire payload before replacing any installed file.
     foreach ($name in $script:ManagedNames) {
@@ -434,7 +547,6 @@ function Install-ManagedFiles {
     if ($focusRecovery -and $focusRecovery.PreservedChanges) { Write-Warning 'Repair/install is replacing changed compatibility files; interrupted focus backups remain in .dw-launcher\focus-backups.' }
     $paths = Get-StatePaths $GameRoot
     New-Item -ItemType Directory -Path $paths.Backups -Force | Out-Null
-    $oldState = Read-State $GameRoot
     $records = @()
 
     foreach ($name in $script:ManagedNames) {
@@ -454,6 +566,12 @@ function Install-ManagedFiles {
             if ($oldRecord.BackupName) {
                 $backupName = [string]$oldRecord.BackupName
             }
+            if ([IO.File]::Exists($target)) {
+                $current = Get-Sha256 $target
+                if ($current -ne $oldRecord.InstalledHash -and $current -ne (Get-Sha256 $source)) {
+                    Save-ModifiedFile $target $current
+                }
+            }
         }
         elseif (Test-Path -LiteralPath $target -PathType Leaf) {
             $backupName = $name + '.original'
@@ -461,6 +579,7 @@ function Install-ManagedFiles {
             if (-not (Test-Path -LiteralPath $backupPath)) {
                 Copy-Item -LiteralPath $target -Destination $backupPath
             }
+            if ((Get-Sha256 $backupPath) -ne (Get-Sha256 $target)) { throw "Conflicting original backup: $backupPath" }
         }
 
         Copy-Item -LiteralPath $source -Destination $target -Force
@@ -472,6 +591,13 @@ function Install-ManagedFiles {
     }
 
     return $records
+}
+
+function Save-ModifiedFile([string]$Target,[string]$ExpectedHash) {
+    $saved = $Target + '.user-' + [guid]::NewGuid().ToString('N')
+    [IO.File]::Copy($Target,$saved)
+    if ((Get-Sha256 $saved) -ne $ExpectedHash) { throw "Could not preserve changes to $Target" }
+    Write-Warning "Modified file preserved at $saved"
 }
 
 function Test-OwnedDesktopShortcut {
@@ -516,7 +642,9 @@ function Install-DesktopShortcut {
     }
     $shell = New-Object -ComObject WScript.Shell
     $shortcut = $shell.CreateShortcut($shortcutPath)
-    $shortcut.TargetPath = Join-Path $GameRoot 'Play Dominion Wars.cmd'
+    $shortcut.TargetPath = if ($script:HasHost) { Join-Path $GameRoot 'WindowHost.exe' } else { Join-Path $GameRoot 'Play Dominion Wars.cmd' }
+    $shortcut.Arguments = ''
+    $shortcut.WindowStyle = 1
     $shortcut.WorkingDirectory = $GameRoot
     $icon = Join-Path $GameRoot 'ds9dw.exe'
     $shortcut.IconLocation = "$icon,0"
@@ -568,6 +696,12 @@ function Show-Status {
     }
 }
 
+if ($Action -eq 'CheckMedia') {
+    Assert-RetailMedia (Get-NormalizedPath $MediaPath) -Quick
+    try { Assert-FileHash -Path $PatchPath -Expected $script:PatchHash -Description 'Official 1.04 patch' }
+    catch { throw "Official 1.04 patch verification failed: $($_.Exception.Message)" }
+    return
+}
 if ($Action -eq 'CheckPatch') {
     Assert-FileHash -Path $PatchPath -Expected $script:PatchHash -Description 'Official 1.04 patch'
     return
@@ -578,6 +712,8 @@ if ($Action -eq 'Discover') {
     return
 }
 $operationSucceeded = $false
+$registrationFailed = $false
+$committed = $false
 $installerConsoleGuard = $null
 $sessionLock = $null
 $locked = $false
@@ -621,6 +757,7 @@ switch ($Action) {
             $media = Get-NormalizedPath $MediaPath
             Write-DWInstallEvent 'Locating the owner-supplied official 1.04 patch. If a file-selection dialog opens, choose ds9dw1to4.exe.'
             $patch = Resolve-OfficialPatchPath $PatchPath
+            Assert-FileHash -Path $patch -Expected $script:PatchHash -Description 'Official 1.04 patch'
             $extractor = Resolve-CabExtractorPath $CabExtractorPath
             if ($PSCmdlet.ShouldProcess($destinationPath, "Reconstruct and patch Dominion Wars from '$media'")) {
                 New-GameTreeFromMedia -MediaRoot $media -Patch $patch `
@@ -682,6 +819,7 @@ switch ($Action) {
                 ManagedFiles = $records
             }
             Write-State -GameRoot $destinationPath -State $state
+            $committed = $true
         }
         Show-Status $destinationPath
     }
@@ -710,6 +848,7 @@ switch ($Action) {
             $state | Add-Member -NotePropertyName RepairedUtc `
                 -NotePropertyValue ([DateTime]::UtcNow.ToString('o')) -Force
             Write-State -GameRoot $destinationPath -State $state
+            $committed = $true
         }
         Show-Status $destinationPath
     }
@@ -719,6 +858,7 @@ switch ($Action) {
         if (-not $state) { throw 'The modernizer is not installed in this directory.' }
         $paths = Get-StatePaths $destinationPath
         if ($PSCmdlet.ShouldProcess($destinationPath, 'Remove the modernizer and restore replaced files')) {
+            Assert-MaintenanceState $destinationPath $state
             Import-Module (Join-Path $script:PayloadRoot 'DominionWarsFocus.psm1') -Force
             $null = Restore-DominionWarsFocusSession -GameRoot $destinationPath -AllowConflicts
             if ([IO.File]::Exists((Join-Path $destinationPath '.dw-native\.managed-native.json'))) {
@@ -728,8 +868,17 @@ switch ($Action) {
             foreach ($record in $state.ManagedFiles) {
                 $target = Join-Path $destinationPath ([string]$record.Name)
                 $backup = if ($record.BackupName) { Join-Path $paths.Backups ([string]$record.BackupName) } else { $null }
-                if ($backup -and (Test-Path -LiteralPath $backup -PathType Leaf)) {
+                if ($backup) {
+                    $originalHash = Get-Sha256 $backup
+                    if ([IO.File]::Exists($target)) {
+                        $currentHash = Get-Sha256 $target
+                        if ($currentHash -eq $originalHash) { continue }
+                        if ($currentHash -ne $record.InstalledHash) {
+                            Save-ModifiedFile $target $currentHash
+                        }
+                    }
                     Copy-Item -LiteralPath $backup -Destination $target -Force
+                    if ((Get-Sha256 $target) -ne $originalHash) { throw "Restore failed: $target" }
                 }
                 elseif (Test-Path -LiteralPath $target -PathType Leaf) {
                     $currentHash = Get-Sha256 $target
@@ -742,17 +891,47 @@ switch ($Action) {
                 }
             }
             Remove-DesktopShortcut -GameRoot $destinationPath -State $state
-            Remove-Item -LiteralPath $paths.Root -Recurse -Force
+            Update-IntroArtwork $destinationPath -Remove
             try {
                 . (Join-Path $PSScriptRoot 'SetupRegistration.ps1')
                 Unregister-DWSetup $destinationPath
-            } catch { Write-Warning "Windows Apps entry could not be removed: $_" }
+            } catch { throw "Removal incomplete. Windows Apps registration could not be removed. Installation record retained for retry: $_" }
+            [IO.File]::Delete((Join-Path $paths.Root 'DominionWarsSetup.exe'))
+            [IO.File]::Delete($paths.Manifest)
+            $consumed = @($state.ManagedFiles | Where-Object BackupName | ForEach-Object BackupName)
+            if ($state.PSObject.Properties['DesktopShortcutBackupName'] -and $state.DesktopShortcutBackupName) {
+                $consumed += $state.DesktopShortcutBackupName
+            }
+            foreach ($name in $consumed) {
+                try { [IO.File]::Delete((Join-Path $paths.Backups $name)) } catch { Write-Warning "Backup retained: $name" }
+            }
+            foreach ($dir in $paths.Backups,$paths.Root) {
+                if ([IO.Directory]::Exists($dir)) {
+                    try { [IO.Directory]::Delete($dir,$false) } catch { Write-Warning "Additional files retained in $dir" }
+                }
+            }
         }
         Show-Status $destinationPath
     }
 }
 
-if ($CompletionMarker -and $Action -eq 'Install' -and -not $WhatIfPreference) {
+if ($committed -and $Action -in 'Install','Repair') { Update-IntroArtwork $destinationPath }
+if ($MaintenanceSetup -and $Action -in 'Install','Repair' -and -not $WhatIfPreference) {
+    if (-not $committed) { throw 'No committed installation for Windows Apps registration.' }
+    Write-DWInstallEvent "$Action core files committed. Windows Apps registration pending."
+    try {
+        . (Join-Path $PSScriptRoot 'SetupRegistration.ps1')
+        Register-DWSetup $destinationPath $MaintenanceSetup
+    } catch {
+        $registrationFailed = $true
+        $cause = $_.Exception.GetBaseException()
+        $reason = $cause.Message -replace '[\r\n]+',' '
+        Write-DWInstallEvent ("Windows Apps registration FAILED: {0} (HRESULT 0x{1:X8}) {2}" -f $reason,$cause.HResult,$_.ScriptStackTrace)
+    }
+    if (-not $registrationFailed) { Write-DWInstallEvent 'Windows Apps registration completed.' }
+    [pscustomobject]@{ MaintenanceRegistered = (-not $registrationFailed); LogPath = Get-DWInstallLogPath }
+}
+if ($CompletionMarker -and $Action -eq 'Install' -and -not $WhatIfPreference -and -not $registrationFailed) {
     $markerStream = [IO.File]::Open($CompletionMarker, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
     try {
         $markerBytes = [Text.Encoding]::UTF8.GetBytes('Dominion Wars installation completed successfully.' + [Environment]::NewLine)
@@ -760,7 +939,7 @@ if ($CompletionMarker -and $Action -eq 'Install' -and -not $WhatIfPreference) {
     }
     finally { $markerStream.Dispose() }
 }
-$operationSucceeded = $true
+$operationSucceeded = -not $registrationFailed
 }
 catch {
     if (Get-DWInstallLogPath) {
@@ -773,6 +952,7 @@ finally {
     try {
         if (Get-DWInstallLogPath) {
             $result = if ($operationSucceeded) { 'completed successfully' } else { 'did not complete (failure or cancellation); do not treat this as a successful installation' }
+            if ($registrationFailed) { $result = 'PARTIAL: core files committed; Windows Apps registration failed. Repair and removal through Settings may be unavailable' }
             Write-DWInstallEvent "$Action $result. Log retained at $(Get-DWInstallLogPath)"
         }
     }

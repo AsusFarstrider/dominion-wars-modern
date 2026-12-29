@@ -45,6 +45,7 @@ Assert-Setup ($wizard.Page -eq 'Review' -and $shortcut.Checked) 'in-place setup 
 $shortcut.Checked=$false
 Invoke-SetupTest
 if ($SetupExe) {
+    . (Join-Path $root 'SetupRegistration.ps1')
     $name = Get-DWSetupKey $gameRoot
     $cache = Join-Path $gameRoot '.dw-modernizer\DominionWarsSetup.exe'
     $entry = Get-ItemProperty -LiteralPath "HKCU:\$name"

@@ -56,8 +56,12 @@ internal static class SetupHost {
                 start.Arguments += " -CleanupOnExit";
             }
             using (var child = Process.Start(start)) {
-                if (cached && !check) { transferred = true; return 0; }
+                // The installed host must exit before it can be removed.
+                // ERROR_IO_PENDING means handoff, never completed maintenance.
+                if (cached && !check) { transferred = true; return 997; }
                 child.WaitForExit();
+                // The wizard already explained the partial installation.
+                if (child.ExitCode == 2) return 2;
                 if (child.ExitCode != 0) throw new Exception("The setup wizard could not run. Check Windows PowerShell and your security software.");
             }
             return 0;

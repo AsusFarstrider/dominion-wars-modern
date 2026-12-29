@@ -3,7 +3,7 @@ using namespace System.Drawing
 [CmdletBinding()]
 param([string]$Destination = (Join-Path $env:LOCALAPPDATA 'Dominion Wars'),
     [ValidateSet('Install','Repair','Remove')][string]$Mode='Install',
-    [string]$SetupExe, [switch]$VerifyOnly, [switch]$CleanupOnExit)
+    [string]$SetupExe, [switch]$VerifyOnly, [switch]$CleanupOnExit, [switch]$Msi)
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -11,14 +11,37 @@ Add-Type -AssemblyName System.Drawing
 [Application]::EnableVisualStyles()
 $engine = Join-Path $PSScriptRoot 'DominionWarsModernizer.ps1'
 if ($SetupExe) {
-    . (Join-Path $PSScriptRoot 'SetupRegistration.ps1')
     $env:DW_SETUP_SOURCE = [IO.Path]::GetDirectoryName($SetupExe)
 }
 $logFolder = Join-Path $env:LOCALAPPDATA 'Dominion Wars Modernizer\InstallLogs'
 $lastFolder = Join-Path $env:LOCALAPPDATA 'Dominion Wars Modernizer\last-folder.txt'
+$binding = Join-Path $env:LOCALAPPDATA 'Dominion Wars Modernizer\msi-folder.txt'
+if ($Msi) {
+    # MSI maintenance must never guess a destination from the last standalone setup.
+    if ([IO.File]::Exists($binding)) {
+        $Destination = [IO.File]::ReadAllText($binding)
+        if ($Destination -notmatch '^[A-Za-z]:\\') { throw 'Invalid MSI game folder record.' }
+    }
+    if ($Mode -eq 'Remove') {
+        if (![IO.File]::Exists($binding)) { exit 0 }
+        try {
+            if ([IO.File]::Exists((Join-Path $Destination '.dw-modernizer\state.json'))) {
+                & $engine Uninstall -Destination $Destination -NonInteractive
+            } elseif (![IO.Directory]::Exists($Destination) -or [IO.File]::Exists((Join-Path $Destination 'Launcher.ps1'))) {
+                throw 'The game folder or installation record is unavailable. Restore access and retry.'
+            }
+            [IO.File]::Delete($binding)
+            exit 0
+        } catch {
+            [MessageBox]::Show($_.Exception.Message,'Modernizer removal stopped') | Out-Null
+            exit 2
+        }
+    }
+    if (![IO.File]::Exists($binding)) { $Mode='Install' }
+}
 $wizard = @{
     Page=''; Worker=$null; Operation=''; Installed=$false; Existing=$false
-    LoadedFolder=''; MessageIndex=0; Success=$false
+    LoadedFolder=''; MessageIndex=0; Success=$false; Partial=$false
 }
 $form = [Form]::new()
 $form.Text = 'Dominion Wars Modernizer Setup - 0.9.0 alpha'
@@ -126,7 +149,7 @@ function Show-SetupPage($Name,$Heading,$Description) {
     $cancel.Enabled = $Name -notin 'Progress','Result'
     if ($Name -eq 'Result') {
         $next.Text = '&Finish'
-        $back.Enabled = -not $wizard.Success
+        $back.Enabled = -not ($wizard.Success -or $wizard.Partial)
         $logs.Enabled = Test-Path -LiteralPath $logFolder
     }
     $null = $next.Select()
@@ -205,7 +228,7 @@ function Open-SetupDestination {
     $manifest = Join-Path $path '.dw-modernizer\state.json'
     $wizard.Installed = Test-Path -LiteralPath $manifest -PathType Leaf
     $wizard.Existing = Test-Path -LiteralPath (Join-Path $path 'ds9dw.exe') -PathType Leaf
-    if (-not $wizard.Installed -and $Mode -ne 'Install') {
+    if (-not $wizard.Installed -and ($Mode -ne 'Install' -or ($Msi -and [IO.File]::Exists($binding)))) {
         throw 'Select the game folder containing the installed Modernizer. Check the location of your Play Dominion Wars shortcut.'
     }
     if ($wizard.Installed) {
@@ -226,13 +249,18 @@ function Open-SetupDestination {
             default { $repair.Checked = $true }
         }
     }
-    if ($wizard.Installed) { Show-SetupMaintenance }
+    if ($wizard.Installed -and $Msi) { Show-SetupReview }
+    elseif ($wizard.Installed) { Show-SetupMaintenance }
     elseif ($wizard.Existing) { Show-SetupReview }
     else { Show-SetupMedia }
 }
 function Start-SetupInstallation {
     $request = Get-SetupRequest
     $wizard.Success = $false
+    $wizard.Partial = $false
+    if ($SetupExe -and $request.Action -in 'Install','Repair') {
+        $request.Options.MaintenanceSetup = $SetupExe
+    }
     $wizard.Operation = $request.Action
     $wizard.Token = [Threading.CancellationTokenSource]::new()
     $request.Options.CancellationToken = $wizard.Token.Token
@@ -256,7 +284,7 @@ function Update-SetupProgress {
             $stage.Text = 'Action needed. Finish the official 1.04 patch wizard in its own window. Check the taskbar if it is behind Setup.'
         } elseif ($line -match 'No measurable byte progress') {
             $stage.Text = 'No new data for at least a minute. The drive may be retrying a read. Check the disc and see the details below.'
-        } elseif ($line -match 'started\.|completed in|verifying|updater exited|shortcut| MiB|bytes of output') {
+        } elseif ($line -match 'started\.|completed in|verifying|updater exited|shortcut| MiB|bytes of output|launcher artwork') {
             $stage.Text = $line
         }
         if ($line -match '\((\d+)%\)') {
@@ -281,34 +309,69 @@ function Complete-SetupWork {
                 else { 'Disc and patch found. Click Next to review the installation.' }
             return
         }
-        if ($action -eq 'CheckPatch') { Show-SetupReview; return }
+        if ($action -in 'CheckMedia','CheckPatch') { Show-SetupReview; return }
         $installed = Test-Path -LiteralPath (Join-Path $folder.Text '.dw-modernizer\state.json')
+        if ($SetupExe -and $action -in 'Install','Repair') {
+            $registration = $output | Select-Object -Last 1
+            if (-not $installed -or $registration.MaintenanceRegistered -isnot [bool]) {
+                throw 'Setup could not confirm Windows Apps registration. Check the setup log.'
+            }
+            if (-not $registration.MaintenanceRegistered) {
+                $wizard.Partial = $true
+                $result.Text = @(
+                    "$action saved the game compatibility files, but Windows Apps registration failed."
+                    'Repair and removal through Windows Settings may not work.'
+                    'Check Windows Security > Protection history. If a file was blocked, leave it quarantined and do not run the game or Setup again pending review.'
+                    ''
+                    $folder.Text
+                    $registration.LogPath
+                ) -join [Environment]::NewLine
+                Show-SetupPage Result "$action incomplete" 'Open the setup logs for details. Click Finish to close Setup.'
+                return
+            }
+        }
         if ($installed -ne ($action -ne 'Uninstall') -or $details.Text -notmatch "$action completed successfully\.") {
             throw 'Setup could not confirm completion. Check the setup log before trying again.'
         }
+        if ($Msi -and $installed -and ![IO.File]::Exists($binding)) {
+            [IO.File]::WriteAllText($binding,$folder.Text)
+        }
         $wizard.Success = $true
         if ($installed) {
-            $message = 'Open Play Dominion Wars.cmd in the folder below to start the game. Run this setup again to repair or remove the Modernizer.'
+            $state = Get-Content -LiteralPath (Join-Path $folder.Text '.dw-modernizer\state.json') -Raw | ConvertFrom-Json
+            $message = if ($state.DesktopShortcut -and [IO.File]::Exists($state.DesktopShortcut) -and
+                (Get-FileHash -LiteralPath $state.DesktopShortcut).Hash -eq $state.DesktopShortcutHash) {
+                'Double-click Dominion Wars on your desktop to play.'
+            } else { 'Open Play Dominion Wars.cmd in the folder below to start the game.' }
+            $message += ' Run Setup again to repair or remove the Modernizer.'
             try { [IO.File]::WriteAllText($lastFolder,$folder.Text) }
             catch { $message += ' Select this folder manually next time.' }
         } else {
             $message = 'The Modernizer has been removed. Your game and saves are still in the folder below.'
         }
         if ($installed -and $SetupExe) {
-            try {
-                Register-DWSetup $folder.Text $SetupExe
-                $message += ' You can also remove the Modernizer from Windows Settings > Apps.'
-            } catch {
-                $message += " Windows Apps registration failed. Keep the downloaded installer for repair or removal. $($_.Exception.Message)"
-            }
+            $message += ' You can also remove the Modernizer from Windows Settings > Apps.'
         }
         $result.Text = (@($message,'',$folder.Text,'') + @($worker.Streams.Warning | ForEach-Object { $_.Message })) -join [Environment]::NewLine
         Show-SetupPage Result 'Setup completed' 'Click Finish to close Setup.'
     } catch {
         $failure = $_.Exception.GetBaseException().Message
         if ($action -eq 'Discover') { $mediaNote.Text = "Detection failed. Check the drive and click Rescan. $failure"; return }
-        if ($action -eq 'CheckPatch') { $mediaNote.Text = 'Choose the full North American 1.01 to 1.04 patch (ds9dw1to4.exe). Please check the file and try again.'; return }
+        if ($action -in 'CheckMedia','CheckPatch') {
+            $mediaNote.Text = if ($action -eq 'CheckPatch' -or $failure.StartsWith('Official 1.04 patch')) {
+                'Choose the full North American 1.01 to 1.04 patch (ds9dw1to4.exe). Please check the file and try again.'
+            } else {
+                'Setup could not verify the selected disc. Insert the original North American CD or mount its image, then click Rescan.'
+            }
+            return
+        }
         $wizard.LoadedFolder = ''
+        if ($action -eq 'Uninstall') {
+            $wizard.Partial = $true
+            $result.Text = @('Removal did not finish. Keep the game folder and its backups intact.', $folder.Text,'',$failure) -join [Environment]::NewLine
+            Show-SetupPage Result 'Removal incomplete' 'Open the setup logs for details.'
+            return
+        }
         if ($wizard.Token.IsCancellationRequested) {
             $result.Text = 'Setup stopped. Click Back to try again, or Finish to exit.'
             Show-SetupPage Result 'Setup cancelled' 'The disc operation has ended.'
@@ -327,7 +390,7 @@ function Complete-SetupWork {
         if ($wizard.Token) { $wizard.Token.Dispose(); $wizard.Token=$null }
         $wizard.Worker = $null
         if ($wizard.Page -eq 'Media') { $next.Enabled = $back.Enabled = $scan.Enabled = $true }
-        $pickPatch.Enabled = $patch.Enabled = $true
+        $drive.Enabled = $pickPatch.Enabled = $patch.Enabled = $true
     }
 }
 $timer.Add_Tick({
@@ -360,7 +423,8 @@ $scan.Add_Click({ Show-SetupMedia })
 $back.Add_Click({
     switch ($wizard.Page) {
         'Review' {
-            if ($wizard.Installed) { Show-SetupMaintenance }
+            if ($wizard.Installed -and $Msi) { Show-SetupFolder }
+            elseif ($wizard.Installed) { Show-SetupMaintenance }
             elseif ($wizard.Existing) { Show-SetupFolder }
             else { Show-SetupMedia }
         }
@@ -375,9 +439,9 @@ $next.Add_Click({
                 if ($drive.SelectedIndex -lt 0) { throw 'Select your CD/DVD drive or insert the disc and click Rescan.' }
                 $patch.Text = $patch.Text.Trim().Trim('"')
                 if (-not [IO.File]::Exists($patch.Text)) { throw 'Click Browse to select the official patch file ds9dw1to4.exe.' }
-                $mediaNote.Text = 'Checking the official patch...'
-                $next.Enabled = $back.Enabled = $scan.Enabled = $pickPatch.Enabled = $patch.Enabled = $false
-                Start-SetupWork CheckPatch @{PatchPath=$patch.Text}
+                $mediaNote.Text = 'Checking the disc and official patch...'
+                $next.Enabled = $back.Enabled = $scan.Enabled = $drive.Enabled = $pickPatch.Enabled = $patch.Enabled = $false
+                Start-SetupWork CheckMedia @{MediaPath=$drive.SelectedItem; PatchPath=$patch.Text}
             }
             'Maintenance' { Show-SetupReview }
             'Review' { Start-SetupInstallation }
@@ -405,7 +469,7 @@ $form.Add_FormClosing({
         else { Show-SetupError 'Please let Setup finish the active operation. If the official updater is open, close its window to cancel patching.' }
     }
 })
-if (-not $PSBoundParameters.ContainsKey('Destination') -and [IO.File]::Exists($lastFolder)) {
+if (!$Msi -and -not $PSBoundParameters.ContainsKey('Destination') -and [IO.File]::Exists($lastFolder)) {
     try {
         $remembered = [IO.File]::ReadAllText($lastFolder)
         if ($remembered -match '^[A-Za-z]:\\' -and [IO.File]::Exists((Join-Path $remembered 'ds9dw.exe'))) { $folder.Text = $remembered }
@@ -423,13 +487,18 @@ if ($MyInvocation.InvocationName -ne '.') {
     try {
         try { $owned = $guard.WaitOne(0) } catch [Threading.AbandonedMutexException] { $owned=$true }
         if ($owned) {
-            if ($Mode -ne 'Install' -and $PSBoundParameters.ContainsKey('Destination')) {
+            if ($Msi -and [IO.File]::Exists($binding)) {
+                $folder.ReadOnly=$true
+                $browse.Enabled=$false
+                try { Open-SetupDestination } catch { Show-SetupError $_.Exception.Message; exit 2 }
+            } elseif ($Mode -ne 'Install' -and $PSBoundParameters.ContainsKey('Destination')) {
                 try { Open-SetupDestination; Show-SetupReview }
                 catch { Show-SetupError $_.Exception.Message; Show-SetupFolder }
             }
             $null = $form.ShowDialog()
+            if ($wizard.Partial -or ($Msi -and !$wizard.Success)) { exit 2 }
         }
-        else { Show-SetupError 'Setup is already open. Select its window on the taskbar.' }
+        else { Show-SetupError 'Setup is already open. Select its window on the taskbar.'; if($Msi){exit 2} }
     } finally {
         if ($owned) { $guard.ReleaseMutex() }
         $guard.Dispose()
